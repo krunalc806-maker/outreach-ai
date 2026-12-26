@@ -1,98 +1,138 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { upsertDbProfile } from "@/lib/db/profiles";
+import { checkRateLimit } from "@/lib/chat/rate-limit";
+import { signSessionToken, SESSION_COOKIE_NAME } from "@/lib/auth/session";
+
+const registerSchema = z.object({
+  fullName: z.string().trim().min(1).max(120).optional(),
+  email: z.string().trim().email().max(180),
+  password: z.string().min(8).max(256),
+});
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json().catch(() => ({}));
-    const fullName = String(body.fullName || "").trim();
-    const email = String(body.email || "").trim().toLowerCase();
-    const password = String(body.password || "");
-
-    if (!email || !password) {
+    const clientIp =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const rl = await checkRateLimit(`register:${clientIp}`, { limit: 10, windowSeconds: 60, failClosed: true });
+    if (rl.limited) {
       return NextResponse.json(
-        { success: false, error: "Please enter both email and password." },
-        { status: 400 }
-      );
-    }
-
-    if (password.length < 6) {
-      return NextResponse.json(
-        { success: false, error: "Password must be at least 6 characters long." },
-        { status: 400 }
-      );
-    }
-
-    const supabase = await createClient();
-    const finalName = fullName || email.split("@")[0];
-
-    // 1. Try Supabase signUp
-    const { data: signUpData } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: finalName,
-          name: finalName,
+        {
+          success: false,
+          error:
+            rl.backend === "unavailable"
+              ? "Rate limiting service is temporarily unavailable."
+              : "Too many registration attempts. Please wait a minute and try again.",
         },
-      },
-    });
+        { status: rl.backend === "unavailable" ? 503 : 429 }
+      );
+    }
 
-    const userId =
-      signUpData?.user?.id || `user-${Buffer.from(email).toString("hex").slice(0, 16)}`;
-    const userEmail = signUpData?.user?.email || email;
+    const rawBody = await request.json().catch(() => null);
+    const parsed = registerSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: "Please provide a valid email and a password of at least 8 characters." },
+        { status: 400 }
+      );
+    }
 
-    // 2. Persist profile in database
-    await upsertDbProfile({
-      id: userId,
-      email: userEmail,
-      full_name: finalName,
-      role: "Individual Consumer",
-      city: "India",
-      primary_objective: "ECOMMERCE_NDR_REFUND",
-      onboarding_completed: true,
-    });
+    const email = parsed.data.email.toLowerCase();
+    const { password } = parsed.data;
+    const finalName = parsed.data.fullName || email.split("@")[0];
 
-    // 3. Create authenticated session payload
-    const sessionPayload = {
-      id: userId,
-      email: userEmail,
+    const origin =
+      request.headers.get("origin") ||
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      request.nextUrl.origin;
+    const emailRedirectTo = `${origin.replace(/\/$/, "")}/auth/confirm`;
+
+    let signUpData;
+    let signUpError;
+    try {
+      const supabase = await createClient();
+      const result = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo,
+          data: {
+            full_name: finalName,
+            name: finalName,
+          },
+        },
+      });
+      signUpData = result.data;
+      signUpError = result.error;
+    } catch {
+      return NextResponse.json(
+        { success: false, error: "Registration service is temporarily unavailable." },
+        { status: 503 }
+      );
+    }
+
+    if (signUpError) {
+      return NextResponse.json(
+        { success: false, error: signUpError.message || "Unable to complete registration." },
+        { status: 400 }
+      );
+    }
+
+    if (!signUpData?.user) {
+      return NextResponse.json(
+        { success: false, error: "Registration failed. No user was created." },
+        { status: 500 }
+      );
+    }
+
+    const user = signUpData.user;
+    const sessionUser = {
+      id: user.id,
+      email: user.email || email,
       fullName: finalName,
-      avatarUrl: null,
-      created_at: new Date().toISOString(),
+      role: "Individual Consumer",
     };
 
-    const sessionString = Buffer.from(JSON.stringify(sessionPayload)).toString("base64");
+    try {
+      await upsertDbProfile({
+        id: user.id,
+        email: user.email || email,
+        full_name: finalName,
+        role: "Individual Consumer",
+        city: "India",
+        primary_objective: "ECOMMERCE_NDR_REFUND",
+        onboarding_completed: false,
+      });
+    } catch {
+      // Profile sync failure must not mask account creation
+    }
 
     const response = NextResponse.json({
       success: true,
-      message: "Account created and authenticated successfully",
-      user: sessionPayload,
+      message: "Account created successfully",
+      user: sessionUser,
       redirect: "/onboarding",
     });
 
-    response.cookies.set("outreachai-user-session", sessionString, {
-      path: "/",
-      httpOnly: false,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 30,
-    });
-
-    response.cookies.set("sb-oevifluecwdnjrxmaglx-auth-token", `base64-${sessionString}`, {
-      path: "/",
-      httpOnly: false,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 30,
-    });
+    if (signUpData.session) {
+      const sessionToken = signSessionToken(sessionUser);
+      if (sessionToken) {
+        response.cookies.set(SESSION_COOKIE_NAME, sessionToken, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          path: "/",
+          maxAge: 7 * 24 * 3600,
+        });
+      }
+    }
 
     return response;
-  } catch (err: any) {
+  } catch {
     return NextResponse.json(
-      { success: false, error: err?.message || "Internal registration error" },
+      { success: false, error: "Internal registration error." },
       { status: 500 }
     );
   }
 }
-

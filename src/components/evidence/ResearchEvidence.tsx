@@ -60,12 +60,12 @@ export default function ResearchEvidence() {
             <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">{metric.label}</span>
             <div className="flex items-baseline justify-between pt-1">
               <div>
-                <span className="text-[10px] text-zinc-500 block">Manual Process</span>
+                <span className="text-[10px] text-zinc-400 block">Manual Process</span>
                 <span className="text-base font-bold text-rose-400">{metric.currentManual}</span>
               </div>
-              <span className="text-xs text-zinc-600">→</span>
+              <span className="text-xs text-zinc-400">→</span>
               <div className="text-right">
-                <span className="text-[10px] text-zinc-500 block">With AI Agent</span>
+                <span className="text-[10px] text-zinc-400 block">With AI Agent</span>
                 <span className="text-base font-bold text-[#d4ff32]">{metric.withAiAgent}</span>
               </div>
             </div>
@@ -120,7 +120,7 @@ export default function ResearchEvidence() {
             <blockquote className="text-xs italic leading-relaxed text-zinc-300 border-l-2 border-[#d4ff32] pl-3">
               "The courier guy didn't even ring my doorbell and marked 'Customer Not Available'. Then the brand bot told me to wait 7 days. I had to waste my entire Saturday afternoon chasing them on WhatsApp."
             </blockquote>
-            <div className="text-[10px] text-zinc-500 pt-1">
+            <div className="text-[10px] text-zinc-400 pt-1">
               Source: Consumer User Interview (Bengaluru Shopper Study 2025).
             </div>
           </div>
@@ -148,7 +148,7 @@ export default function ResearchEvidence() {
                 <p className="text-xs leading-relaxed text-zinc-300">{item.description}</p>
               </div>
               <div className="border-t border-white/5 pt-2">
-                <span className="text-[10px] font-mono text-zinc-500 block">{item.verifiedReference}</span>
+                <span className="text-[10px] font-mono text-zinc-400 block">{item.verifiedReference}</span>
               </div>
             </div>
           ))}

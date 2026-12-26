@@ -1,64 +1,53 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDbProfile, upsertDbProfile } from "@/lib/db/profiles";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedUser } from "@/lib/auth/session";
 
 export async function GET(request: NextRequest) {
   try {
-    const profile = await getDbProfile();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
+    const profile = await getDbProfile(user.id);
     return NextResponse.json({
       success: true,
       user: {
-        id: profile.id,
-        email: profile.email,
-        fullName: profile.full_name,
-        role: profile.role,
+        id: user.id,
+        email: profile.email || user.email,
+        fullName: profile.full_name || user.fullName,
+        role: profile.role || user.role,
         organization: profile.city,
         primaryObjective: profile.primary_objective,
         isOnboarded: profile.onboarding_completed,
       },
     });
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err?.message }, { status: 500 });
+  } catch {
+    return NextResponse.json({ success: false, error: "Failed to fetch user profile." }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json().catch(() => null);
-    const supabase = await createClient();
-    let { data: { user } } = await supabase.auth.getUser();
-
-    let userId = user?.id;
-    let email = user?.email;
-    let defaultName = user?.user_metadata?.full_name || "Consumer";
-
+    const user = await getAuthenticatedUser(request);
     if (!user) {
-      const activeProfile = await getDbProfile();
-      if (activeProfile && activeProfile.id && activeProfile.id !== "guest-user-evaluator") {
-        userId = activeProfile.id;
-        email = activeProfile.email;
-        defaultName = activeProfile.full_name;
-      }
-    }
-
-    if (!userId) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
 
+    const body = await request.json().catch(() => null);
     const updatedProfile = {
-      id: userId,
-      email: email || "",
-      full_name: body?.fullName || defaultName,
-      role: body?.role || "Individual Consumer",
-      city: body?.organization || "Not provided",
-      primary_objective: body?.primaryObjective || "ECOMMERCE_NDR_REFUND",
+      id: user.id,
+      email: user.email,
+      full_name: String(body?.fullName || user.fullName).trim().slice(0, 120),
+      role: user.role,
+      city: String(body?.organization || "Not provided").trim().slice(0, 120),
+      primary_objective: String(body?.primaryObjective || "ECOMMERCE_NDR_REFUND").trim().slice(0, 80),
       onboarding_completed: true,
     };
 
     const result = await upsertDbProfile(updatedProfile);
-
     if (!result.success) {
-      return NextResponse.json({ success: false, error: result.error }, { status: 500 });
+      return NextResponse.json({ success: false, error: "Failed to persist profile." }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -74,7 +63,7 @@ export async function POST(request: NextRequest) {
         isOnboarded: updatedProfile.onboarding_completed,
       },
     });
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err?.message }, { status: 500 });
+  } catch {
+    return NextResponse.json({ success: false, error: "Failed to update profile." }, { status: 500 });
   }
 }

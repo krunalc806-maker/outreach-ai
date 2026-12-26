@@ -100,7 +100,7 @@ export default function BlogHubPage() {
                       <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[#a78bfa] font-semibold">
                         {art.category}
                       </span>
-                      <div className="flex items-center gap-1.5 text-zinc-500">
+                      <div className="flex items-center gap-1.5 text-zinc-400">
                         <Clock size={12} />
                         <span>{art.readTime}</span>
                       </div>
@@ -119,7 +119,7 @@ export default function BlogHubPage() {
                   </div>
 
                   <div className="border-t border-white/5 pt-4 flex items-center justify-between">
-                    <span className="text-[11px] text-zinc-500 font-mono flex items-center gap-1">
+                    <span className="text-[11px] text-zinc-400 font-mono flex items-center gap-1">
                       <Calendar size={11} /> {art.date}
                     </span>
                     <Link

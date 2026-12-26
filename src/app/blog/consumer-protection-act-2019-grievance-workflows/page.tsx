@@ -35,6 +35,7 @@ export default function ArticleCpaLegalWorkflows() {
     description:
       "Understand your statutory rights under Section 2(47) and Section 35 of the Indian Consumer Protection Act 2019, and how automated 48-hour legal notices force nodal officer compliance.",
     path: "/blog/consumer-protection-act-2019-grievance-workflows",
+    dateModified: "2026-12-26",
   });
 
   return (
@@ -63,7 +64,7 @@ export default function ArticleCpaLegalWorkflows() {
             <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-0.5 text-xs font-semibold uppercase text-sky-300">
               Legal Framework
             </span>
-            <span className="text-xs text-zinc-500 font-mono">6 min read · February 2026</span>
+            <span className="text-xs text-zinc-400 font-mono">By Krunal Chavda · 6 min read · Updated December 2026</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
@@ -99,12 +100,23 @@ export default function ArticleCpaLegalWorkflows() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-bold text-white">The Power of Formal Statutory Notices</h2>
-            <p>
-              When a consumer sends a casual support email, it is routed to entry-level tier-1 agents. However, when an autonomous system like OutreachAI formats a formal notice citing specific sections of the Consumer Protection Act (2019), it is legally routed to the merchant&apos;s <strong>Principal Nodal Officer & Compliance Desk</strong>.
+            <h2 className="text-xl sm:text-2xl font-bold text-white">Practical Checklist Before Filing a Formal Grievance</h2>
+            <ol className="space-y-2 pl-5 list-decimal text-zinc-400">
+              <li>Save your tax invoice, payment receipt, order confirmation, and exact refund/cancellation policy snapshot.</li>
+              <li>Keep a chronological timeline of every ticket ID, email, chat transcript, and delivery status screenshot.</li>
+              <li>Send one clear written complaint to the seller&apos;s customer support or designated Grievance Officer stating the exact remedy requested and keeping proof of delivery.</li>
+              <li>If unresolved, log the dispute on the official National Consumer Helpline (<a className="underline text-[#a78bfa] hover:text-[#c4b5fd]" href="https://consumerhelpline.gov.in" target="_blank" rel="noopener noreferrer">consumerhelpline.gov.in</a> or helpline 1915).</li>
+              <li>For formal adjudication, verify current filing procedures and jurisdiction rules directly on official Consumer Commission portals or consult a qualified legal professional.</li>
+            </ol>
+            <p className="text-zinc-400">
+              Disclaimer: This guide provides general educational information, not legal advice. OutreachAI is a software prototype, not a law firm.
             </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-xl sm:text-2xl font-bold text-white">Why Structured Written Complaints Matter</h2>
             <p>
-              Nodal desks are legally obligated to resolve statutory grievances within designated turnaround times or risk penalties before the District Consumer Disputes Redressal Commission (DCDRC).
+              Clear written complaints that list order numbers, dates, evidence, and specific statutory concepts are easier for a merchant&apos;s grievance desk to route and audit than informal chat messages. Keeping complete records also helps if you later choose to escalate through official consumer-protection channels.
             </p>
           </section>
 
@@ -117,7 +129,7 @@ export default function ArticleCpaLegalWorkflows() {
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#8b5cf6] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#7c3aed] transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#7c3aed] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#6d28d9] transition"
               >
                 <Bot size={14} /> Draft Legal Notice
               </Link>

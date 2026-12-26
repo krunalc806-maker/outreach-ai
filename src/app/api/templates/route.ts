@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getDbProfile } from "@/lib/db/profiles";
+import { getAuthenticatedUser } from "@/lib/auth/session";
+import { canManageTemplates } from "@/lib/auth/rbac";
 
 export interface GrievanceTemplate {
   id: string;
@@ -14,13 +15,12 @@ export interface GrievanceTemplate {
   createdAt: string;
 }
 
-function toValidUuid(id?: string | null): string | null {
-  if (!id) return null;
-  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
-    return id;
-  }
-  const hex = Buffer.from(id).toString("hex").padEnd(32, "0").slice(0, 32);
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+interface DbRow {
+  [key: string]: unknown;
+}
+
+function str(val: unknown, fallback = ""): string {
+  return typeof val === "string" ? val : fallback;
 }
 
 export const STATUTORY_TEMPLATES: GrievanceTemplate[] = [
@@ -76,166 +76,164 @@ export const STATUTORY_TEMPLATES: GrievanceTemplate[] = [
   },
 ];
 
-let inMemoryCustomTemplates: GrievanceTemplate[] = [];
-
 export async function GET(request: NextRequest) {
   try {
+    const authUser = await getAuthenticatedUser(request);
+    if (!authUser) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
     const supabase = await createClient();
-    let { data: { user } } = await supabase.auth.getUser();
+    let query = supabase.from("templates").select("*").order("created_at", { ascending: false });
 
-    let rawUserId = user?.id;
-    if (!rawUserId) {
-      const activeProfile = await getDbProfile();
-      if (activeProfile && activeProfile.id && activeProfile.id !== "guest-user-evaluator") {
-        rawUserId = activeProfile.id;
-      }
+    if (authUser.organizationId) {
+      query = query.eq("organization_id", authUser.organizationId);
+    } else {
+      query = query.eq("user_id", authUser.id).is("organization_id", null);
     }
 
-    let userCustomTemplates: GrievanceTemplate[] = [];
-
-    if (rawUserId) {
-      const uuid = toValidUuid(rawUserId);
-      try {
-        const { data } = await supabase
-          .from("templates")
-          .select("*")
-          .eq("user_id", uuid)
-          .order("created_at", { ascending: false });
-
-        if (data && Array.isArray(data)) {
-          userCustomTemplates = data.map((t: any) => ({
-            id: t.id,
-            name: t.name || t.template_name || t.title || "Custom Template",
-            category: t.category || "Custom",
-            statutoryRef: t.statutory_ref || "Custom Consumer Grievance",
-            subject: t.subject || "Grievance Notice",
-            body: t.body || t.content || "",
-            variables: t.variables || ["consumer_name", "merchant", "order_id", "amount", "issue"],
-            isCustom: true,
-            createdAt: t.created_at,
-          }));
-        }
-      } catch {}
+    const { data, error } = await query;
+    if (error) {
+      return NextResponse.json(
+        { success: false, error: "Database unavailable while loading templates." },
+        { status: 503 }
+      );
     }
 
-    const memTemplates = inMemoryCustomTemplates;
-    const combinedCustom = [
-      ...userCustomTemplates,
-      ...memTemplates.filter((m) => !userCustomTemplates.some((u) => u.id === m.id)),
-    ];
+    const userCustomTemplates: GrievanceTemplate[] = (data || []).map((raw) => {
+      const t = raw as DbRow;
+      return {
+        id: str(t.id),
+        name: str(t.title || t.name, "Custom Template"),
+        category: str(t.category, "Custom"),
+        statutoryRef: str(t.statutory_ref, "Custom Consumer Grievance"),
+        subject: str(t.subject, "Grievance Notice"),
+        body: str(t.body || t.content),
+        variables: Array.isArray(t.variables) ? (t.variables as string[]) : ["consumer_name", "merchant", "order_id", "amount", "issue"],
+        isCustom: Boolean(t.is_custom ?? true),
+        createdAt: str(t.created_at),
+      };
+    });
 
     return NextResponse.json({
       success: true,
-      templates: [...combinedCustom, ...STATUTORY_TEMPLATES],
+      templates: [...userCustomTemplates, ...STATUTORY_TEMPLATES],
     });
-  } catch (err: any) {
-    return NextResponse.json({
-      success: true,
-      templates: STATUTORY_TEMPLATES,
-    });
+  } catch {
+    return NextResponse.json({ success: false, error: "Failed to load templates." }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
+    const authUser = await getAuthenticatedUser(request);
+    if (!authUser) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+    if (!canManageTemplates(authUser.role)) {
+      return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
+    }
+
     const body = await request.json().catch(() => null);
     if (!body) {
       return NextResponse.json({ success: false, error: "Missing payload" }, { status: 400 });
     }
 
-    const name = body.name || body.title;
-    const category = body.category || "Custom";
-    const statutoryRef = body.statutoryRef || body.statutory_ref;
-    const subject = body.subject || body.title || "Statutory Grievance Notice";
-    const templateBody = body.templateBody || body.body || body.content;
-    const variables = body.variables;
+    const title = String(body.name || body.title || "").trim().slice(0, 160);
+    const category = String(body.category || "Custom").trim().slice(0, 80);
+    const statutoryRef = String(body.statutoryRef || body.statutory_ref || "Statutory Consumer Notice").trim().slice(0, 200);
+    const subject = String(body.subject || title || "Statutory Grievance Notice").trim().slice(0, 200);
+    const templateBody = String(body.templateBody || body.body || body.content || "").trim().slice(0, 10_000);
+    const variables = Array.isArray(body.variables) && body.variables.length > 0
+      ? body.variables.map((v: unknown) => String(v).trim()).filter(Boolean)
+      : ["consumer_name", "merchant", "order_id", "amount", "issue"];
 
-    if (!name || !templateBody) {
+    if (!title || !templateBody) {
       return NextResponse.json({ success: false, error: "Name and body are required." }, { status: 400 });
     }
 
     const templateId = `tmpl-${Date.now()}`;
-    const newTemplate: GrievanceTemplate = {
-      id: templateId,
-      name: name.trim(),
-      category: category || "Custom",
-      statutoryRef: statutoryRef?.trim() || "Statutory Consumer Notice",
-      subject: subject.trim(),
-      body: templateBody.trim(),
-      variables: Array.isArray(variables) && variables.length > 0 ? variables : ["consumer_name", "merchant", "order_id", "amount", "issue"],
-      isCustom: true,
-      createdAt: new Date().toISOString(),
-    };
+    const now = new Date().toISOString();
 
     const supabase = await createClient();
-    let { data: { user } } = await supabase.auth.getUser();
-
-    let rawUserId = user?.id;
-    if (!rawUserId) {
-      const activeProfile = await getDbProfile();
-      if (activeProfile && activeProfile.id && activeProfile.id !== "guest-user-evaluator") {
-        rawUserId = activeProfile.id;
-      }
-    }
-
-    if (rawUserId) {
-      const uuid = toValidUuid(rawUserId);
-      try {
-        await supabase.from("templates").insert({
-          user_id: uuid,
-          template_name: newTemplate.name,
-          category: newTemplate.category,
-          content: newTemplate.body,
-          variables: newTemplate.variables,
-          is_system_template: false,
-          created_at: newTemplate.createdAt,
-        });
-      } catch {}
-    }
-
-    inMemoryCustomTemplates = [newTemplate, ...inMemoryCustomTemplates];
-
-    return NextResponse.json({
-      success: true,
-      template: newTemplate,
-      message: "Template persisted successfully",
+    const { error } = await supabase.from("templates").insert({
+      id: templateId,
+      user_id: authUser.id,
+      organization_id: authUser.organizationId || null,
+      title,
+      category,
+      statutory_ref: statutoryRef,
+      subject,
+      body: templateBody,
+      variables,
+      is_custom: true,
+      created_at: now,
+      updated_at: now,
     });
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err?.message || "Failed to create template." }, { status: 500 });
+
+    if (error) {
+      return NextResponse.json(
+        { success: false, error: "Database unavailable while creating template." },
+        { status: 503 }
+      );
+    }
+
+    const newTemplate: GrievanceTemplate = {
+      id: templateId,
+      name: title,
+      category,
+      statutoryRef,
+      subject,
+      body: templateBody,
+      variables,
+      isCustom: true,
+      createdAt: now,
+    };
+
+    return NextResponse.json(
+      { success: true, template: newTemplate, message: "Template persisted successfully" },
+      { status: 201 }
+    );
+  } catch {
+    return NextResponse.json({ success: false, error: "Failed to create template." }, { status: 500 });
   }
 }
 
 export async function DELETE(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url);
-    const id = searchParams.get("id");
+    const authUser = await getAuthenticatedUser(request);
+    if (!authUser) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+    if (!canManageTemplates(authUser.role)) {
+      return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
+    }
 
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id")?.trim();
     if (!id) {
       return NextResponse.json({ success: false, error: "Template ID is required." }, { status: 400 });
     }
 
     const supabase = await createClient();
-    let { data: { user } } = await supabase.auth.getUser();
+    let query = supabase.from("templates").delete().eq("id", id);
 
-    let rawUserId = user?.id;
-    if (!rawUserId) {
-      const activeProfile = await getDbProfile();
-      if (activeProfile && activeProfile.id && activeProfile.id !== "guest-user-evaluator") {
-        rawUserId = activeProfile.id;
-      }
+    if (authUser.organizationId) {
+      query = query.eq("organization_id", authUser.organizationId);
+    } else {
+      query = query.eq("user_id", authUser.id).is("organization_id", null);
     }
 
-    if (rawUserId) {
-      const uuid = toValidUuid(rawUserId);
-      try {
-        await supabase.from("templates").delete().eq("id", id).eq("user_id", uuid);
-      } catch {}
+    const { error } = await query;
+    if (error) {
+      return NextResponse.json(
+        { success: false, error: "Database unavailable while deleting template." },
+        { status: 503 }
+      );
     }
-
-    inMemoryCustomTemplates = inMemoryCustomTemplates.filter((t) => t.id !== id);
 
     return NextResponse.json({ success: true, message: "Template deleted." });
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err?.message || "Failed to delete template." }, { status: 500 });
+  } catch {
+    return NextResponse.json({ success: false, error: "Failed to delete template." }, { status: 500 });
   }
 }

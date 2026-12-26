@@ -67,8 +67,11 @@ export async function signUpWithPasswordAction(
 ): Promise<{ success: boolean; requiresEmailConfirmation?: boolean; error?: string }> {
   try {
     const supabase = await createClient();
-    const origin = (await headers()).get("origin") || "http://localhost:3000";
-    const emailRedirectTo = `${origin}/auth/confirm`;
+    const origin =
+      (await headers()).get("origin") ||
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      "http://localhost:3000";
+    const emailRedirectTo = `${origin.replace(/\/$/, "")}/auth/confirm`;
 
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
@@ -107,8 +110,11 @@ export async function resendConfirmationEmailAction(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient();
-    const origin = (await headers()).get("origin") || "http://localhost:3000";
-    const emailRedirectTo = `${origin}/auth/confirm`;
+    const origin =
+      (await headers()).get("origin") ||
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      "http://localhost:3000";
+    const emailRedirectTo = `${origin.replace(/\/$/, "")}/auth/confirm`;
 
     const { error } = await supabase.auth.resend({
       type: "signup",
@@ -134,8 +140,11 @@ export async function resendConfirmationEmailAction(
 export async function getGoogleOAuthUrl(nextPath = "/onboarding"): Promise<{ url?: string; error?: string }> {
   try {
     const supabase = await createClient();
-    const origin = (await headers()).get("origin") || "http://localhost:3000";
-    const redirectTo = `${origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+    const origin =
+      (await headers()).get("origin") ||
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      "http://localhost:3000";
+    const redirectTo = `${origin.replace(/\/$/, "")}/auth/callback?next=${encodeURIComponent(nextPath)}`;
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -218,6 +227,8 @@ export async function signOutAction(): Promise<{ success: boolean; error?: strin
       if (
         cookie.name.startsWith("sb-") ||
         cookie.name.includes("auth-token") ||
+        cookie.name === "outreachai_auth_token" ||
+        cookie.name === "outreachai-user-session" ||
         cookie.name.includes("supabase")
       ) {
         try {

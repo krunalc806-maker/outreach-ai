@@ -212,7 +212,7 @@ export default function FeaturesPage() {
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#8b5cf6] px-6 py-3.5 text-xs font-extrabold text-white shadow-xl shadow-[#8b5cf6]/25 transition hover:bg-[#7c3aed] active:scale-95"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#7c3aed] px-6 py-3.5 text-xs font-extrabold text-white shadow-xl shadow-[#7c3aed]/25 transition hover:bg-[#6d28d9] active:scale-95"
               >
                 <Bot size={15} />
                 <span>LAUNCH YOUR DISPUTE AGENT</span>

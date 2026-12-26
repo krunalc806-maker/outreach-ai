@@ -146,7 +146,7 @@ export default function AboutPage() {
                 </a>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#8b5cf6] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#7c3aed] transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7c3aed] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#6d28d9] transition"
                 >
                   <span>Contact Us</span>
                   <ArrowRight size={13} />

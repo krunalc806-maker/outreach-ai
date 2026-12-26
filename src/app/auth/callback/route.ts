@@ -5,7 +5,11 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
-  const next = requestUrl.searchParams.get("next") || "/dashboard";
+  const rawNext = requestUrl.searchParams.get("next") || "/dashboard";
+  const next =
+    rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.startsWith("/\\")
+      ? rawNext
+      : "/dashboard";
   const error = requestUrl.searchParams.get("error");
   const errorDescription = requestUrl.searchParams.get("error_description");
   const errorCode = requestUrl.searchParams.get("error_code");
@@ -57,8 +61,8 @@ export async function GET(request: NextRequest) {
       } else {
         console.error("[Auth Callback Exchange Error]:", exchangeError?.message || "No user returned from exchange");
       }
-    } catch (err: any) {
-      console.error("[Auth Callback Exception]:", err?.message);
+    } catch (err: unknown) {
+      console.error("[Auth Callback Exception]:", err instanceof Error ? err.message : String(err));
     }
   }
 

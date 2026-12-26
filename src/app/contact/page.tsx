@@ -111,7 +111,7 @@ export default function ContactPage() {
                       <Mail size={16} />
                     </div>
                     <div>
-                      <span className="text-[11px] text-zinc-500 uppercase font-mono block">Direct Email</span>
+                      <span className="text-[11px] text-zinc-400 uppercase font-mono block">Direct Email</span>
                       <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-white hover:text-[#a78bfa] transition">
                         {SUPPORT_EMAIL}
                       </a>
@@ -123,7 +123,7 @@ export default function ContactPage() {
                       <MapPin size={16} />
                     </div>
                     <div>
-                      <span className="text-[11px] text-zinc-500 uppercase font-mono block">Operating Hub</span>
+                      <span className="text-[11px] text-zinc-400 uppercase font-mono block">Operating Hub</span>
                       <span className="font-semibold text-white">Bengaluru, Karnataka, India</span>
                     </div>
                   </div>
@@ -133,14 +133,14 @@ export default function ContactPage() {
                       <Bot size={16} />
                     </div>
                     <div>
-                      <span className="text-[11px] text-zinc-500 uppercase font-mono block">The Ken Case Competition 2026</span>
+                      <span className="text-[11px] text-zinc-400 uppercase font-mono block">The Ken Case Competition 2026</span>
                       <span className="font-semibold text-white">The Great Rewiring (Unstop Edition)</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="border-t border-white/5 pt-4 space-y-2">
-                  <span className="text-[11px] font-mono text-zinc-500 block uppercase">Developer Profiles</span>
+                  <span className="text-[11px] font-mono text-zinc-400 block uppercase">Developer Profiles</span>
                   <div className="flex gap-2">
                     <a
                       href={SOCIAL_LINKS.github}
@@ -286,7 +286,7 @@ export default function ContactPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#8b5cf6] px-6 py-3.5 text-xs font-extrabold text-white shadow-xl shadow-[#8b5cf6]/25 transition hover:bg-[#7c3aed] active:scale-95 disabled:opacity-50"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#7c3aed] px-6 py-3.5 text-xs font-extrabold text-white shadow-xl shadow-[#7c3aed]/25 transition hover:bg-[#6d28d9] active:scale-95 disabled:opacity-50"
                   >
                     <Send size={14} />
                     <span>{isSubmitting ? "Submitting Inquiry..." : "SUBMIT INQUIRY"}</span>

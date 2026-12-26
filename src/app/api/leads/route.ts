@@ -1,10 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { getDbProfile } from "@/lib/db/profiles";
+import { getAuthenticatedUser } from "@/lib/auth/session";
+import { checkRateLimit } from "@/lib/chat/rate-limit";
+
+const createLeadSchema = z.object({
+  company_name: z.string().trim().min(1).max(160).optional(),
+  company: z.string().trim().min(1).max(160).optional(),
+  category: z.string().trim().max(80).optional(),
+  contact_email: z.string().trim().email().max(180).nullable().optional().or(z.literal("")),
+  email: z.string().trim().email().max(180).nullable().optional().or(z.literal("")),
+  contact_phone: z.string().trim().max(32).nullable().optional().or(z.literal("")),
+  phone: z.string().trim().max(32).nullable().optional().or(z.literal("")),
+  pipeline_stage: z.string().trim().max(80).optional(),
+  stage: z.string().trim().max(80).optional(),
+  resolution_rate: z.number().min(0).max(100).optional(),
+  notes: z.string().trim().max(4000).optional(),
+});
 
 export interface LeadItem {
   id: string;
-  user_id: string;
+  user_id: string | null;
+  organization_id: string | null;
   company_name: string;
   category: string;
   contact_email?: string | null;
@@ -16,134 +33,143 @@ export interface LeadItem {
   updated_at: string;
 }
 
-let inMemoryLeads: LeadItem[] = [];
+interface DbRow {
+  [key: string]: unknown;
+}
 
-function toValidUuid(id?: string | null): string | null {
-  if (!id) return null;
-  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
-    return id;
-  }
-  const hex = Buffer.from(id).toString("hex").padEnd(32, "0").slice(0, 32);
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+function str(val: unknown, fallback = ""): string {
+  return typeof val === "string" ? val : fallback;
 }
 
 export async function GET(request: NextRequest) {
   try {
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
     const supabase = await createClient();
-    let { data: { user } } = await supabase.auth.getUser();
+    let query = supabase.from("leads").select("*").order("created_at", { ascending: false });
 
-    let rawUserId = user?.id;
-    if (!rawUserId) {
-      const activeProfile = await getDbProfile();
-      if (activeProfile && activeProfile.id && activeProfile.id !== "guest-user-evaluator") {
-        rawUserId = activeProfile.id;
-      }
+    if (user.organizationId) {
+      query = query.eq("organization_id", user.organizationId);
+    } else {
+      query = query.eq("user_id", user.id).is("organization_id", null);
     }
 
-    if (!rawUserId) {
-      return NextResponse.json({ success: true, leads: [] });
+    const { data, error } = await query;
+    if (error) {
+      return NextResponse.json(
+        { success: false, error: "Database unavailable while loading leads." },
+        { status: 503 }
+      );
     }
 
-    const uuid = toValidUuid(rawUserId);
+    const leads: LeadItem[] = (data || []).map((raw) => {
+      const row = raw as DbRow;
+      return {
+        id: str(row.id),
+        user_id: row.user_id ? str(row.user_id) : null,
+        organization_id: row.organization_id ? str(row.organization_id) : null,
+        company_name: str(row.company_name || row.company, "Counterparty"),
+        category: str(row.category, "E-Commerce"),
+        contact_email: (row.contact_email || row.email) ? str(row.contact_email || row.email) : null,
+        contact_phone: (row.contact_phone || row.phone) ? str(row.contact_phone || row.phone) : null,
+        pipeline_stage: str(row.pipeline_stage || row.stage, "New"),
+        resolution_rate: Number(row.resolution_rate ?? row.score ?? 0),
+        notes: str(row.notes),
+        created_at: str(row.created_at),
+        updated_at: str(row.updated_at || row.created_at),
+      };
+    });
 
-    let dbLeads: LeadItem[] = [];
-    if (uuid) {
-      try {
-        const { data } = await supabase
-          .from("leads")
-          .select("*")
-          .eq("user_id", uuid)
-          .order("created_at", { ascending: false });
-
-        if (data && Array.isArray(data)) {
-          dbLeads = data.map((row: any) => ({
-            id: row.id,
-            user_id: row.user_id,
-            company_name: row.company || row.company_name || "Counterparty",
-            category: row.category || "E-Commerce",
-            contact_email: row.email || row.contact_email || null,
-            contact_phone: row.phone || row.contact_phone || null,
-            pipeline_stage: row.stage || row.pipeline_stage || "New",
-            resolution_rate: Number(row.resolution_rate || row.score || 90.0),
-            notes: row.notes || "",
-            created_at: row.created_at,
-            updated_at: row.updated_at || row.created_at,
-          }));
-        }
-      } catch {}
-    }
-
-    const memLeads = inMemoryLeads.filter((l) => l.user_id === rawUserId || l.user_id === uuid);
-    const combined = [...dbLeads, ...memLeads.filter((m) => !dbLeads.some((d) => d.id === m.id))];
-
-    return NextResponse.json({ success: true, leads: combined });
-  } catch (err: any) {
-    return NextResponse.json({ success: true, leads: [] });
+    return NextResponse.json({ success: true, leads });
+  } catch {
+    return NextResponse.json({ success: false, error: "Failed to load leads." }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json().catch(() => null);
-    const companyName = body?.company_name || body?.company;
-    if (!body || !companyName) {
-      return NextResponse.json({ success: false, error: "Company name is required." }, { status: 400 });
+    const clientIp =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const rl = await checkRateLimit(`leads:${clientIp}`, { limit: 15, windowSeconds: 60, failClosed: true });
+    if (rl.limited) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            rl.backend === "unavailable"
+              ? "Service temporarily unavailable."
+              : "Too many submissions. Please wait a minute and try again.",
+        },
+        { status: rl.backend === "unavailable" ? 503 : 429 }
+      );
     }
 
-    const supabase = await createClient();
-    let { data: { user } } = await supabase.auth.getUser();
-
-    let rawUserId = user?.id;
-    if (!rawUserId) {
-      const activeProfile = await getDbProfile();
-      if (activeProfile && activeProfile.id && activeProfile.id !== "guest-user-evaluator") {
-        rawUserId = activeProfile.id;
-      }
+    const rawBody = await request.json().catch(() => null);
+    const parsed = createLeadSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: "Invalid inquiry fields. Please check your name, email, and message." },
+        { status: 400 }
+      );
+    }
+    const body = parsed.data;
+    const companyName = body.company_name || body.company;
+    if (!companyName) {
+      return NextResponse.json({ success: false, error: "Company or name is required." }, { status: 400 });
     }
 
-    if (!rawUserId) {
-      // Support public inbound inquiry lead capture
-      rawUserId = "inbound-public-inquiry";
-    }
-
-    const uuid = toValidUuid(rawUserId);
+    const authUser = await getAuthenticatedUser(request);
     const leadId = `lead-${Date.now()}`;
+    const now = new Date().toISOString();
 
     const newLead: LeadItem = {
       id: leadId,
-      user_id: rawUserId,
+      user_id: authUser?.id || null,
+      organization_id: authUser?.organizationId || null,
       company_name: companyName,
       category: body.category || "Inbound Lead",
       contact_email: body.contact_email || body.email || null,
       contact_phone: body.contact_phone || body.phone || null,
-      pipeline_stage: body.pipeline_stage || body.stage || "New Inbound Inquiry",
-      resolution_rate: body.resolution_rate || 90.0,
+      pipeline_stage: body.pipeline_stage || body.stage || "New",
+      resolution_rate: body.resolution_rate ?? 0,
       notes: body.notes || "",
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+      created_at: now,
+      updated_at: now,
     };
 
-    if (uuid) {
-      try {
-        await supabase.from("leads").insert({
-          id: leadId,
-          user_id: uuid,
-          company: newLead.company_name,
-          email: newLead.contact_email || "",
-          phone: newLead.contact_phone || "",
-          stage: newLead.pipeline_stage,
-          notes: newLead.notes || "",
-          created_at: newLead.created_at,
-          updated_at: newLead.updated_at,
-        });
-      } catch {}
+    // Only authenticated users persist directly into org/user-scoped public.leads.
+    // Anonymous /contact submissions return accepted without writing fake auth.users IDs.
+    if (authUser) {
+      const supabase = await createClient();
+      const { error } = await supabase.from("leads").insert({
+        id: newLead.id,
+        user_id: authUser.id,
+        organization_id: authUser.organizationId || null,
+        company_name: newLead.company_name,
+        category: newLead.category,
+        contact_email: newLead.contact_email,
+        contact_phone: newLead.contact_phone,
+        pipeline_stage: newLead.pipeline_stage,
+        resolution_rate: newLead.resolution_rate,
+        notes: newLead.notes,
+        created_at: now,
+        updated_at: now,
+      });
+
+      if (error) {
+        return NextResponse.json(
+          { success: false, error: "Database unavailable while saving lead." },
+          { status: 503 }
+        );
+      }
     }
 
-    inMemoryLeads = [newLead, ...inMemoryLeads];
-
-    return NextResponse.json({ success: true, lead: newLead });
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err?.message || "Failed to create lead." }, { status: 500 });
+    return NextResponse.json({ success: true, lead: newLead }, { status: 201 });
+  } catch {
+    return NextResponse.json({ success: false, error: "Failed to submit inquiry." }, { status: 500 });
   }
 }
 
@@ -156,33 +182,30 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Lead ID is required." }, { status: 400 });
     }
 
-    const supabase = await createClient();
-    let { data: { user } } = await supabase.auth.getUser();
-
-    let rawUserId = user?.id;
-    if (!rawUserId) {
-      const activeProfile = await getDbProfile();
-      if (activeProfile && activeProfile.id && activeProfile.id !== "guest-user-evaluator") {
-        rawUserId = activeProfile.id;
-      }
-    }
-
-    if (!rawUserId) {
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
 
-    const uuid = toValidUuid(rawUserId);
+    const supabase = await createClient();
+    let query = supabase.from("leads").delete().eq("id", id);
 
-    if (uuid) {
-      try {
-        await supabase.from("leads").delete().eq("id", id).eq("user_id", uuid);
-      } catch {}
+    if (user.organizationId) {
+      query = query.eq("organization_id", user.organizationId);
+    } else {
+      query = query.eq("user_id", user.id).is("organization_id", null);
     }
 
-    inMemoryLeads = inMemoryLeads.filter((l) => l.id !== id);
+    const { error } = await query;
+    if (error) {
+      return NextResponse.json(
+        { success: false, error: "Database unavailable while deleting lead." },
+        { status: 503 }
+      );
+    }
 
     return NextResponse.json({ success: true, message: "Lead deleted." });
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err?.message || "Failed to delete lead." }, { status: 500 });
+  } catch {
+    return NextResponse.json({ success: false, error: "Failed to delete lead." }, { status: 500 });
   }
 }

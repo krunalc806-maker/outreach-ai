@@ -240,7 +240,7 @@ export default function JudgeToolkit() {
                   isActive ? "text-white font-bold" : "text-zinc-400 hover:text-white hover:bg-white/5"
                 }`}
                 style={{
-                  backgroundColor: isActive ? theme.primary : undefined,
+                  backgroundColor: isActive ? "#7c3aed" : undefined,
                   boxShadow: isActive ? `0 4px 18px ${theme.glow}` : undefined,
                 }}
               >

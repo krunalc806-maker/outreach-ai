@@ -29,6 +29,7 @@ import type { EscalationSequence, SequenceStep } from "@/app/api/sequences/route
 export default function SequencePage() {
   const [sequences, setSequences] = useState<EscalationSequence[]>([]);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [activeSeqId, setActiveSeqId] = useState<string | null>(null);
 
   // Simulation state
@@ -73,16 +74,22 @@ export default function SequencePage() {
   async function fetchSequences() {
     try {
       setLoading(true);
+      setErrorMsg(null);
       const res = await fetch("/api/sequences");
-      const data = await res.json();
-      if (data.success && Array.isArray(data.sequences)) {
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setErrorMsg(data?.error || `Unable to load sequences (HTTP ${res.status}).`);
+        setSequences([]);
+        return;
+      }
+      if (Array.isArray(data.sequences)) {
         setSequences(data.sequences);
         if (data.sequences[0] && !activeSeqId) {
           setActiveSeqId(data.sequences[0].id);
         }
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      setErrorMsg("Network error while loading sequences.");
     } finally {
       setLoading(false);
     }
@@ -92,30 +99,40 @@ export default function SequencePage() {
 
   const handleToggleStatus = async (seq: EscalationSequence) => {
     const nextStatus = seq.status === "Active" ? "Paused" : "Active";
-    setSequences((prev) =>
-      prev.map((s) => (s.id === seq.id ? { ...s, status: nextStatus } : s))
-    );
-
+    setErrorMsg(null);
     try {
-      await fetch("/api/sequences", {
+      const res = await fetch("/api/sequences", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: seq.id, status: nextStatus }),
       });
-    } catch (err) {
-      console.error(err);
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setErrorMsg(data?.error || `Unable to update sequence (HTTP ${res.status}).`);
+        return;
+      }
+      setSequences((prev) =>
+        prev.map((s) => (s.id === seq.id ? { ...s, status: nextStatus } : s))
+      );
+    } catch {
+      setErrorMsg("Network error while updating sequence.");
     }
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this sequence?")) return;
-    setSequences((prev) => prev.filter((s) => s.id !== id));
-    if (activeSeqId === id) setActiveSeqId(null);
-
+    setErrorMsg(null);
     try {
-      await fetch(`/api/sequences?id=${id}`, { method: "DELETE" });
-    } catch (err) {
-      console.error(err);
+      const res = await fetch(`/api/sequences?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setErrorMsg(data?.error || `Unable to delete sequence (HTTP ${res.status}).`);
+        return;
+      }
+      setSequences((prev) => prev.filter((s) => s.id !== id));
+      if (activeSeqId === id) setActiveSeqId(null);
+    } catch {
+      setErrorMsg("Network error while deleting sequence.");
     }
   };
 
@@ -175,16 +192,18 @@ export default function SequencePage() {
         }),
       });
 
-      const data = await res.json();
-      if (data.success && data.sequence) {
-        setSequences((prev) => [data.sequence, ...prev]);
-        setActiveSeqId(data.sequence.id);
-        setIsCreateOpen(false);
-        setName("");
-        setDescription("");
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success || !data.sequence) {
+        setErrorMsg(data?.error || `Unable to create sequence (HTTP ${res.status}).`);
+        return;
       }
-    } catch (err) {
-      console.error(err);
+      setSequences((prev) => [data.sequence, ...prev]);
+      setActiveSeqId(data.sequence.id);
+      setIsCreateOpen(false);
+      setName("");
+      setDescription("");
+    } catch {
+      setErrorMsg("Network error while creating sequence.");
     } finally {
       setIsSubmitting(false);
     }
@@ -200,6 +219,14 @@ export default function SequencePage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
+      {errorMsg && (
+        <div role="alert" className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs font-semibold text-rose-200 flex items-center justify-between">
+          <span>{errorMsg}</span>
+          <button type="button" onClick={() => setErrorMsg(null)} className="text-rose-300 hover:text-white">
+            <X size={14} />
+          </button>
+        </div>
+      )}
       {/* Header Banner */}
       <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0d1017] p-6 shadow-2xl backdrop-blur-xl">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -420,6 +447,21 @@ export default function SequencePage() {
                 </div>
               )}
             </div>
+          </div>
+        ) : !loading ? (
+          <div className="rounded-3xl border border-white/10 bg-[#0d1017] p-8 text-center flex flex-col items-center justify-center gap-3">
+            <Workflow size={28} className="text-zinc-500" />
+            <h2 className="text-sm font-bold text-white">No escalation sequences yet</h2>
+            <p className="max-w-md text-xs text-zinc-400">
+              Create your first bounded escalation workflow to automate statutory follow-ups across email, gateway, logistics, and helpline rails.
+            </p>
+            <button
+              type="button"
+              onClick={() => setIsCreateOpen(true)}
+              className="mt-1 inline-flex items-center gap-1.5 rounded-xl bg-[#7c3aed] px-4 py-2 text-xs font-bold text-white hover:bg-[#6d28d9]"
+            >
+              <Plus size={14} /> Create Sequence
+            </button>
           </div>
         ) : null}
       </div>

@@ -1,4 +1,3 @@
-import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
 export interface DbProfile {
@@ -44,35 +43,8 @@ function toValidUuid(id?: string | null): string | null {
 export async function getDbProfile(userId?: string): Promise<DbProfile> {
   try {
     const supabase = await createClient();
-    let authUser: any = null;
 
-    const { data: { user } } = await supabase.auth.getUser();
-    authUser = user;
-
-    if (!authUser) {
-      try {
-        const cookieStore = await cookies();
-        const sessionCookie = cookieStore.get("outreachai-user-session")?.value;
-        if (sessionCookie) {
-          const decoded = JSON.parse(Buffer.from(sessionCookie, "base64").toString("utf-8"));
-          if (decoded?.email) {
-            authUser = {
-              id: decoded.id || `user-${Buffer.from(decoded.email).toString("hex").slice(0, 16)}`,
-              email: decoded.email,
-              user_metadata: {
-                full_name: decoded.fullName,
-                name: decoded.fullName,
-                avatar_url: decoded.avatarUrl,
-                role: decoded.role,
-                city: decoded.city || decoded.organization,
-                organization: decoded.organization || decoded.city,
-                is_onboarded: true,
-              },
-            };
-          }
-        }
-      } catch {}
-    }
+    const { data: { user: authUser } } = await supabase.auth.getUser();
 
     const finalUserId = userId || authUser?.id;
     if (!finalUserId) {
@@ -84,7 +56,7 @@ export async function getDbProfile(userId?: string): Promise<DbProfile> {
 
     const uuid = toValidUuid(finalUserId);
 
-    let dbProfileData: any = null;
+    let dbProfileData: Partial<DbProfile> | null = null;
     if (uuid) {
       try {
         const { data } = await supabase
@@ -168,54 +140,27 @@ export async function upsertDbProfile(profile: Partial<DbProfile> & { id: string
 
     if (uuid) {
       try {
-        await supabase.from("profiles").upsert(
-          {
-            id: uuid,
-            full_name: savedProfile.full_name,
-            email: savedProfile.email,
-            city: savedProfile.city,
-            avatar_url: savedProfile.avatar_url,
-            role: savedProfile.role,
-            primary_objective: savedProfile.primary_objective,
-            onboarding_completed: savedProfile.onboarding_completed,
-            updated_at: savedProfile.updated_at,
-          },
-          { onConflict: "id" }
-        );
-      } catch (err: any) {
-        console.warn("[upsertDbProfile Warning]:", err?.message);
+        const payload: Record<string, unknown> = {
+          id: uuid,
+          full_name: savedProfile.full_name,
+          email: savedProfile.email,
+          city: savedProfile.city,
+          avatar_url: savedProfile.avatar_url,
+          primary_objective: savedProfile.primary_objective,
+          onboarding_completed: savedProfile.onboarding_completed,
+          updated_at: savedProfile.updated_at,
+        };
+        await supabase.from("profiles").upsert(payload, { onConflict: "id" });
+      } catch (err: unknown) {
+        console.warn("[upsertDbProfile Warning]:", err instanceof Error ? err.message : String(err));
       }
     }
 
-    // Update session cookie if available
-    try {
-      const cookieStore = await cookies();
-      const sessionData = {
-        id: savedProfile.id,
-        email: savedProfile.email,
-        fullName: savedProfile.full_name,
-        role: savedProfile.role,
-        city: savedProfile.city,
-        organization: savedProfile.city,
-        avatarUrl: savedProfile.avatar_url,
-      };
-      cookieStore.set({
-        name: "outreachai-user-session",
-        value: Buffer.from(JSON.stringify(sessionData)).toString("base64"),
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 7,
-      });
-    } catch {}
-
-    // Sync to auth.users metadata
+    // Sync non-privileged display metadata to auth.users (never store role in user_metadata)
     try {
       await supabase.auth.updateUser({
         data: {
           full_name: savedProfile.full_name,
-          role: savedProfile.role,
           organization: savedProfile.city,
           city: savedProfile.city,
           primary_objective: savedProfile.primary_objective,
@@ -226,7 +171,7 @@ export async function upsertDbProfile(profile: Partial<DbProfile> & { id: string
     } catch {}
 
     return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err?.message || "Failed to persist profile" };
+  } catch (err: unknown) {
+    return { success: false, error: err instanceof Error ? err.message : "Failed to persist profile" };
   }
 }

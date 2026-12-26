@@ -35,6 +35,7 @@ export default function ArticleComplaintAutomation() {
     description:
       "Learn how agentic AI architectures replace circular support chatbots with multi-rail DAG execution across courier, payment gateway, and statutory grievance rails.",
     path: "/blog/how-ai-automates-consumer-complaint-follow-ups",
+    dateModified: "2026-12-26",
   });
 
   return (
@@ -63,7 +64,7 @@ export default function ArticleComplaintAutomation() {
             <span className="rounded-full border border-[#8b5cf6]/30 bg-[#8b5cf6]/10 px-3 py-0.5 text-xs font-semibold uppercase text-[#a78bfa]">
               Agent Architecture
             </span>
-            <span className="text-xs text-zinc-500 font-mono">5 min read · February 2026</span>
+            <span className="text-xs text-zinc-400 font-mono">By Krunal Chavda · 5 min read · Updated December 2026</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
@@ -88,7 +89,7 @@ export default function ArticleComplaintAutomation() {
           </section>
 
           <section className="space-y-4 rounded-3xl border border-white/10 bg-[#0d1017] p-6 sm:p-8">
-            <h3 className="text-lg font-bold text-white">The Agentic Shift: Investigation → Action → Verification</h3>
+            <h2 className="text-lg font-bold text-white">The Agentic Shift: Investigation → Action → Verification</h2>
             <p className="text-zinc-400">
               Unlike passive language models that only converse, an <em>Autonomous Action Agent</em> like OutreachAI executes sequential machine operations:
             </p>
@@ -117,13 +118,25 @@ export default function ArticleComplaintAutomation() {
           <section className="space-y-3">
             <h2 className="text-xl sm:text-2xl font-bold text-white">Bounded Escalation Directed Acyclic Graphs (DAGs)</h2>
             <p>
-              Real problem resolution requires persistence. An agentic follow-up engine schedules bounded probes at statutory intervals (e.g. every 2 hours), escalating through channels:
+              Real problem resolution requires persistence without spamming merchants. A structured follow-up workflow defines explicit step order, wait intervals, and human approval checkpoints:
             </p>
             <ul className="space-y-2 pl-4 list-disc text-zinc-400">
-              <li><strong className="text-zinc-200">Level 1:</strong> Automated carrier courier exception override and hub supervisor notice.</li>
-              <li><strong className="text-zinc-200">Level 2:</strong> Statutory citation under Consumer Protection Act (2019) with 48-hour deadline.</li>
-              <li><strong className="text-zinc-200">Level 3:</strong> Direct payment switch settlement clawback via Pine Labs / RBI Ombudsman.</li>
+              <li><strong className="text-zinc-200">Level 1 (Evidence &amp; Ticket):</strong> Compile order ID, invoice, tracking timeline, and call logs into a single written request to the seller or courier.</li>
+              <li><strong className="text-zinc-200">Level 2 (Written Escalation):</strong> If unresolved after the stated support window, send a structured grievance summary referencing the ticket number and Consumer Protection Act (2019) obligations for user review before dispatch.</li>
+              <li><strong className="text-zinc-200">Level 3 (Official Public Channels):</strong> Guide the consumer to file via the National Consumer Helpline (1915 / consumerhelpline.gov.in), RBI Ombudsman (for eligible failed payment transactions), or the Consumer Commission.</li>
             </ul>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-xl sm:text-2xl font-bold text-white">What Automation Should Never Do Without Consent</h2>
+            <ul className="space-y-2 pl-4 list-disc text-zinc-400">
+              <li>Accept partial refunds, store credit, or vouchers in place of a bank refund.</li>
+              <li>Submit formal regulatory complaints or legal notices without letting you verify every fact, date, and amount.</li>
+              <li>Share OTPs, card numbers, or government ID numbers with third parties.</li>
+            </ul>
+            <p className="text-zinc-400">
+              Note: OutreachAI is a case-competition prototype. Courier, payment-gateway, and voice actions in the public demo run in sandbox simulation mode; always verify official complaint deadlines directly with the seller, bank, or government portal.
+            </p>
           </section>
 
           {/* Internal Call to Action */}
@@ -135,7 +148,7 @@ export default function ArticleComplaintAutomation() {
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#8b5cf6] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#7c3aed] transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#7c3aed] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#6d28d9] transition"
               >
                 <Bot size={14} /> Deploy Dispute Agent
               </Link>

@@ -160,7 +160,7 @@ export default function Footer() {
               Terms of Service
             </Link>
             <span className="flex items-center gap-1 text-emerald-400 font-medium">
-              <ShieldCheck size={13} /> Bank-Grade Security & Isolation
+              <ShieldCheck size={13} /> HTTPS & Human-in-the-Loop Safeguards
             </span>
           </div>
         </div>

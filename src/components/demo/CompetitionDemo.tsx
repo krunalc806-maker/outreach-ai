@@ -238,7 +238,7 @@ export default function CompetitionDemo() {
       {/* Scenario Overview Bar */}
       <div className="rounded-2xl border border-white/10 bg-[#121216] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div>
-          <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Active Scenario:</span>
+          <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Active Scenario:</span>
           <p className="font-bold text-white text-sm">{scenario.name}</p>
           <p className="text-zinc-400">{scenario.description}</p>
         </div>
@@ -334,17 +334,17 @@ export default function CompetitionDemo() {
               <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-center">
                 <span className="text-[10px] text-zinc-400 font-semibold block uppercase">Money Recovered</span>
                 <span className="text-xl font-extrabold text-emerald-400">₹3,499</span>
-                <span className="text-[9px] text-zinc-500 block">Bank UTR #423891004812</span>
+                <span className="text-[9px] text-zinc-400 block">Bank UTR #423891004812</span>
               </div>
               <div className="rounded-2xl border border-white/10 bg-[#121216] p-3.5 text-center">
                 <span className="text-[10px] text-zinc-400 font-semibold block uppercase">Turnaround Time</span>
                 <span className="text-xl font-extrabold text-[#d4ff32]">4.5 Hours</span>
-                <span className="text-[9px] text-zinc-500 block">vs 7.2 Days Manual</span>
+                <span className="text-[9px] text-zinc-400 block">vs 7.2 Days Manual</span>
               </div>
               <div className="rounded-2xl border border-white/10 bg-[#121216] p-3.5 text-center">
                 <span className="text-[10px] text-zinc-400 font-semibold block uppercase">Consumer Work</span>
                 <span className="text-xl font-extrabold text-white">1 Prompt</span>
-                <span className="text-[9px] text-zinc-500 block">vs 12 manual calls/emails</span>
+                <span className="text-[9px] text-zinc-400 block">vs 12 manual calls/emails</span>
               </div>
             </div>
           )}

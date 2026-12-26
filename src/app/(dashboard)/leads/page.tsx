@@ -148,46 +148,60 @@ export default function LeadsPage() {
     return matchesCat && matchesSearch;
   });
 
+  const [errorToast, setErrorToast] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
   const handleCreateMerchant = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.nodalOfficer.trim()) return;
 
-    const newItem: MerchantDirectoryItem = {
-      id: `m-${Date.now()}`,
-      name: formData.name.trim(),
-      category: formData.category,
-      nodalOfficer: formData.nodalOfficer.trim(),
-      sla: formData.sla.trim(),
-      refundRail: formData.refundRail.trim(),
-      logisticsPartner: formData.logisticsPartner.trim(),
-      status: "Verified Nodal Desk",
-      score: 90,
-    };
-
-    setMerchants((prev) => [newItem, ...prev]);
-    setIsModalOpen(false);
-
+    setIsSaving(true);
+    setErrorToast(null);
     try {
-      await fetch("/api/leads", {
+      const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          company_name: newItem.name,
-          category: newItem.category,
-          contact_email: newItem.nodalOfficer,
-          resolution_rate: newItem.score,
+          company_name: formData.name.trim(),
+          category: formData.category,
+          contact_email: formData.nodalOfficer.trim(),
+          resolution_rate: 90,
         }),
       });
-    } catch {}
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setErrorToast(data?.error || `Failed to save provider (HTTP ${res.status}).`);
+        return;
+      }
 
-    setFormData({
-      name: "",
-      category: "E-Commerce",
-      nodalOfficer: "",
-      sla: "24 Hours",
-      refundRail: "Pine Labs / UPI",
-      logisticsPartner: "Delhivery Logistics",
-    });
+      const savedId = data.lead?.id || `m-${Date.now()}`;
+      const newItem: MerchantDirectoryItem = {
+        id: savedId,
+        name: formData.name.trim(),
+        category: formData.category,
+        nodalOfficer: formData.nodalOfficer.trim(),
+        sla: formData.sla.trim(),
+        refundRail: formData.refundRail.trim(),
+        logisticsPartner: formData.logisticsPartner.trim(),
+        status: "User Added Directory",
+        score: 90,
+      };
+
+      setMerchants((prev) => [newItem, ...prev]);
+      setIsModalOpen(false);
+      setFormData({
+        name: "",
+        category: "E-Commerce",
+        nodalOfficer: "",
+        sla: "24 Hours",
+        refundRail: "Pine Labs / UPI",
+        logisticsPartner: "Delhivery Logistics",
+      });
+    } catch {
+      setErrorToast("Network error while saving service provider.");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const [importToast, setImportToast] = useState<string | null>(null);
@@ -230,6 +244,14 @@ export default function LeadsPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
+      {errorToast && (
+        <div role="alert" className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs font-semibold text-rose-200 flex items-center justify-between shadow-lg">
+          <span>{errorToast}</span>
+          <button onClick={() => setErrorToast(null)} className="text-rose-300 hover:text-white">
+            <X size={14} />
+          </button>
+        </div>
+      )}
       {importToast && (
         <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs font-semibold text-emerald-300 flex items-center justify-between shadow-lg">
           <span>{importToast}</span>
@@ -272,19 +294,21 @@ export default function LeadsPage() {
       {/* Metrics Row */}
       <div className="grid gap-4 md:grid-cols-3">
         <div className="rounded-2xl border border-white/10 bg-[#0d1017] p-5 shadow-xl">
-          <p className="text-xs text-zinc-400">Verified Providers</p>
+          <p className="text-xs text-zinc-400">Listed Providers</p>
           <p className="mt-2 text-3xl font-bold text-white">{merchants.length}</p>
-          <p className="text-xs text-emerald-400 mt-1 font-mono">100% Nodal Desk Compliance</p>
+          <p className="text-xs text-emerald-400 mt-1 font-mono">Reference & user-saved desks</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-[#0d1017] p-5 shadow-xl">
-          <p className="text-xs text-zinc-400">Average Dispute SLA</p>
-          <p className="mt-2 text-3xl font-bold text-[#a78bfa]">24.5 Hours</p>
-          <p className="text-xs text-zinc-500 mt-1 font-mono">Statutory standard: &lt; 48 hours</p>
+          <p className="text-xs text-zinc-400">Categories Covered</p>
+          <p className="mt-2 text-3xl font-bold text-[#a78bfa]">{new Set(merchants.map((m) => m.category)).size}</p>
+          <p className="text-xs text-zinc-400 mt-1 font-mono">Active directory segments</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-[#0d1017] p-5 shadow-xl">
-          <p className="text-xs text-zinc-400">Reliability Score</p>
-          <p className="mt-2 text-3xl font-bold text-emerald-400">94 / 100</p>
-          <p className="text-xs text-zinc-500 mt-1 font-mono">Based on autonomous resolution rate</p>
+          <p className="text-xs text-zinc-400">Average Directory Score</p>
+          <p className="mt-2 text-3xl font-bold text-emerald-400">
+            {merchants.length > 0 ? Math.round(merchants.reduce((sum, m) => sum + m.score, 0) / merchants.length) : 0} / 100
+          </p>
+          <p className="text-xs text-zinc-400 mt-1 font-mono">Calculated from listed entries</p>
         </div>
       </div>
 
@@ -469,9 +493,10 @@ export default function LeadsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#8b5cf6] px-4 py-2 font-extrabold text-white shadow hover:bg-[#7c3aed] active:scale-95"
+                  disabled={isSaving}
+                  className="rounded-xl bg-[#7c3aed] px-4 py-2 font-extrabold text-white shadow hover:bg-[#6d28d9] active:scale-95 disabled:opacity-50"
                 >
-                  Save Provider
+                  {isSaving ? "Saving..." : "Save Provider"}
                 </button>
               </div>
             </form>

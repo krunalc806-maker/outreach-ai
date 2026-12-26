@@ -38,11 +38,11 @@ function hasValidSupabaseSession(cookies: { name: string; value: string }[]): bo
       return false;
     }
 
-    // Must be an actual Supabase session token or direct auth session
+    // Must be an actual Supabase session token or signed OutreachAI auth cookie
     const isSessionCookieName =
       (c.name.startsWith("sb-") && c.name.includes("-auth-token")) ||
       c.name === "supabase-auth-token" ||
-      c.name === "outreachai-user-session" ||
+      c.name === "outreachai_auth_token" ||
       c.name.includes("sb-access-token");
 
     return isSessionCookieName;

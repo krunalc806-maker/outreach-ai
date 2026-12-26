@@ -29,7 +29,7 @@ export default function ArticleNdrDisputeGuide() {
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: "Home", url: "/" },
     { name: "Guides", url: "/blog" },
-    { name: "E-Commerce False NDRs & Refunds Guide", url: "/blog/ecommerce-ndr-refund-dispute-guide" },
+    { name: "Automated Delivery Dispute Resolution Guide", url: "/blog/ecommerce-ndr-refund-dispute-guide" },
   ]);
   const articleSchema = generateArticleSchema({
     headline: "Automated Delivery Dispute Resolution: What to Do About Fake Attempts and Late Refunds",
@@ -65,7 +65,7 @@ export default function ArticleNdrDisputeGuide() {
             <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-0.5 text-xs font-semibold uppercase text-emerald-300">
               Logistics & Consumer Rights
             </span>
-            <span className="text-xs text-zinc-500 font-mono">Updated December 2026</span>
+            <span className="text-xs text-zinc-400 font-mono">By Krunal Chavda · Updated December 2026</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
@@ -99,7 +99,7 @@ export default function ArticleNdrDisputeGuide() {
             <ol className="list-decimal pl-5 space-y-2">
               <li>Ask the seller for re-delivery or a refund, in writing, and note the ticket number.</li>
               <li>Raise a ticket with the courier using the tracking number.</li>
-              <li>If it is not solved, contact the National Consumer Helpline on 1915 or at <a className="underline" href="https://consumerhelpline.gov.in">consumerhelpline.gov.in</a>.</li>
+              <li>If it is not solved, contact the National Consumer Helpline on 1915 or at <a className="underline text-[#a78bfa] hover:text-[#c4b5fd]" href="https://consumerhelpline.gov.in" target="_blank" rel="noopener noreferrer">consumerhelpline.gov.in</a>.</li>
               <li>If that fails, consider a case before the Consumer Commission.</li>
             </ol>
           </section>
@@ -122,8 +122,8 @@ export default function ArticleNdrDisputeGuide() {
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link
-                href="/login"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#8b5cf6] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#7c3aed] transition"
+                href="/demo"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#7c3aed] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#6d28d9] transition"
               >
                 <Bot size={14} /> Try the demo
               </Link>

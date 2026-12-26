@@ -9,33 +9,33 @@ const scenarios = [
     category: "E-Commerce Logistics",
     title: "Delhivery False NDR & Delayed Zara Refund",
     location: "Bengaluru, Karnataka",
-    recovery: "₹3,499 Recovered",
-    timeSaved: "180 mins saved",
+    recovery: "₹3,499 Example",
+    timeSaved: "Illustrative workflow",
     icon: Truck,
     description:
-      "Package marked with 2 false NDR exceptions without phone calls. OutreachAI audited the AWB, generated statutory notice under CPA 2019, and secured direct Pine Labs refund credit in 4.5 hours.",
+      "Example scenario: courier marks 2 NDR exceptions without a call. Demonstrates AWB audit, statutory notice drafting under CPA 2019, and sandbox refund authorization.",
     rail: "Delhivery + Pine Labs Switch",
   },
   {
     category: "Aviation & Travel",
     title: "Airline Fog Cancellation Penalty Reversal",
     location: "Mumbai, Maharashtra",
-    recovery: "₹4,200 Recovered",
-    timeSaved: "240 mins saved",
+    recovery: "₹4,200 Example",
+    timeSaved: "Illustrative workflow",
     icon: Plane,
     description:
-      "Airline withheld cancellation charges during heavy fog delays. The agent cited DGCA Passenger Charter Rule 3.3 (Mandatory 100% refund) and dispatched a statutory complaint directly to the nodal desk.",
+      "Example scenario: airline deducts cancellation charges during fog delays. Demonstrates referencing DGCA Passenger Charter rules and preparing a formal nodal desk complaint.",
     rail: "DGCA CAR Legal Rail",
   },
   {
     category: "Banking & Payments",
     title: "Unauthorized Recurring UPI Chargeback",
     location: "Hyderabad, Telangana",
-    recovery: "₹1,850 Recovered",
-    timeSaved: "120 mins saved",
+    recovery: "₹1,850 Example",
+    timeSaved: "Illustrative workflow",
     icon: IndianRupee,
     description:
-      "An unauthorized recurring subscription debited a consumer account without e-mandate consent. OutreachAI prepared an evidentiary chargeback docket under RBI Ombudsman frameworks.",
+      "Example scenario: unexpected recurring UPI debit after cancellation. Demonstrates structuring an evidentiary complaint docket aligned with RBI Ombudsman procedures.",
     rail: "RBI Ombudsman Switch Rail",
   },
 ];
@@ -46,15 +46,15 @@ export default function Testimonials() {
       <Container>
         <div className="mx-auto max-w-2xl text-center space-y-3">
           <span className="rounded-full border border-[#8b5cf6]/30 bg-[#8b5cf6]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#a78bfa]">
-            REAL RESOLUTION SCENARIOS
+            ILLUSTRATIVE SCENARIOS
           </span>
 
           <h2 className="text-3xl font-extrabold text-white sm:text-4xl tracking-tight">
-            Verified Dispute Resolution Case Studies
+            Illustrative Grievance Resolution Scenarios
           </h2>
 
           <p className="text-xs sm:text-sm text-zinc-400">
-            Real architectural dispute patterns resolved across logistics, payment gateways, and regulatory nodal rails.
+            Prototype workflow patterns showing how OutreachAI organizes evidence, notices, and escalations for common Indian consumer disputes. These examples are simulated scenarios, not verified customer payouts.
           </p>
         </div>
 

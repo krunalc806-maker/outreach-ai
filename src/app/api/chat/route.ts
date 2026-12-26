@@ -1,10 +1,11 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 
-import { isRateLimited } from "@/lib/chat/rate-limit";
+import { checkRateLimit } from "@/lib/chat/rate-limit";
 import { streamAiCompletion } from "@/lib/chat/provider";
 import { resolveChatModelSelection } from "@/lib/chat/config";
 import { deleteConversation, getConversationById, listConversations, saveConversation, searchConversations } from "@/lib/chat/storage";
+import { getAuthenticatedUser } from "@/lib/auth/session";
 import type { ChatAttachment, ChatConversation, ChatMessage } from "@/types/chat";
 
 const messageSchema = z.object({
@@ -52,21 +53,37 @@ function toSseEvent(eventName: string, payload: unknown) {
 }
 
 async function handleSend(req: NextRequest) {
+  const user = await getAuthenticatedUser(req);
+  if (!user) {
+    return new Response(
+      toSseEvent("error", { message: "Unauthorized. Please sign in to access chat." }),
+      { headers: { "Content-Type": "text/event-stream; charset=utf-8" }, status: 401 }
+    );
+  }
+
   const payload = await req.json().catch(() => null);
   const parsed = messageSchema.safeParse(payload);
   if (!parsed.success) {
     return new Response(
       toSseEvent("error", { message: "Invalid request payload." }),
-      { headers: { "Content-Type": "text/event-stream; charset=utf-8" } }
+      { headers: { "Content-Type": "text/event-stream; charset=utf-8" }, status: 400 }
     );
   }
 
   const { content, attachments = [], conversationId, regenerate = false, model } = parsed.data;
-  const forwardedFor = req.headers.get("x-forwarded-for") ?? "local";
-  if (isRateLimited(forwardedFor)) {
+  const rl = await checkRateLimit(`chat:${user.id}`, { limit: 30, windowSeconds: 60, failClosed: true });
+  if (rl.limited) {
     return new Response(
-      toSseEvent("error", { message: "Too many requests. Please wait a moment and try again." }),
-      { headers: { "Content-Type": "text/event-stream; charset=utf-8" } }
+      toSseEvent("error", {
+        message:
+          rl.backend === "unavailable"
+            ? "Service temporarily unavailable."
+            : "Too many requests. Please wait a moment and try again.",
+      }),
+      {
+        headers: { "Content-Type": "text/event-stream; charset=utf-8" },
+        status: rl.backend === "unavailable" ? 503 : 429,
+      }
     );
   }
 
@@ -81,7 +98,7 @@ async function handleSend(req: NextRequest) {
       };
 
       try {
-        const existingConversation = conversationId ? await getConversationById(conversationId) : null;
+        const existingConversation = conversationId ? await getConversationById(conversationId, user.id) : null;
         const conversation = existingConversation ?? createConversation(content);
         const normalizedConversationId = conversation.id;
         const trimmedContent = content.trim();
@@ -96,7 +113,7 @@ async function handleSend(req: NextRequest) {
           messages: pendingMessages,
         };
 
-        await saveConversation({ ...updatedConversation, id: normalizedConversationId });
+        await saveConversation({ ...updatedConversation, id: normalizedConversationId }, user.id);
         sendEvent("conversation_ready", { conversationId: normalizedConversationId, title: updatedConversation.title });
 
         let assistantContent = "";
@@ -130,7 +147,7 @@ async function handleSend(req: NextRequest) {
             updatedAt: new Date().toISOString(),
             messages: updatedConversation.messages.map((message) => message.id === assistantMessage.id ? { ...message, content: assistantContent || "", status: "error" } : message),
           };
-          await saveConversation({ ...failureConversation, id: normalizedConversationId });
+          await saveConversation({ ...failureConversation, id: normalizedConversationId }, user.id);
           sendEvent("error", { message, conversationId: normalizedConversationId });
           controller.close();
           return;
@@ -142,7 +159,7 @@ async function handleSend(req: NextRequest) {
           updatedAt: new Date().toISOString(),
           messages: updatedConversation.messages.map((message) => message.id === assistantMessage.id ? { ...message, content: assistantContent, status: "complete", usage } : message),
         };
-        await saveConversation({ ...finalConversation, id: normalizedConversationId });
+        await saveConversation({ ...finalConversation, id: normalizedConversationId }, user.id);
         sendEvent("assistant_complete", { conversation: finalConversation, usage });
         controller.close();
       } catch (error) {
@@ -164,21 +181,30 @@ async function handleSend(req: NextRequest) {
 }
 
 async function handleList(req: NextRequest) {
+  const user = await getAuthenticatedUser(req);
+  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const search = req.nextUrl.searchParams.get("search")?.trim();
-  const conversations = search ? await searchConversations(search) : await listConversations();
+  const conversations = search ? await searchConversations(search, user.id) : await listConversations(user.id);
   return Response.json({ conversations });
 }
 
 async function handleDelete(req: NextRequest) {
+  const user = await getAuthenticatedUser(req);
+  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const id = req.nextUrl.searchParams.get("id")?.trim();
   if (!id) {
     return Response.json({ error: "Conversation id is required." }, { status: 400 });
   }
-  await deleteConversation(id);
+  const deleted = await deleteConversation(id, user.id);
+  if (!deleted) {
+    return Response.json({ error: "Conversation not found." }, { status: 404 });
+  }
   return Response.json({ success: true });
 }
 
 async function handlePatch(req: NextRequest) {
+  const user = await getAuthenticatedUser(req);
+  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const payload = await req.json().catch(() => null);
   const id = payload?.conversationId?.trim();
   const title = typeof payload?.title === "string" ? payload.title.trim() : null;
@@ -186,7 +212,7 @@ async function handlePatch(req: NextRequest) {
   if (!id) {
     return Response.json({ error: "Conversation id is required." }, { status: 400 });
   }
-  const conversation = await getConversationById(id);
+  const conversation = await getConversationById(id, user.id);
   if (!conversation) {
     return Response.json({ error: "Conversation not found." }, { status: 404 });
   }
@@ -196,7 +222,7 @@ async function handlePatch(req: NextRequest) {
     pinned: pinned ?? conversation.pinned,
     updatedAt: new Date().toISOString(),
   };
-  await saveConversation(updated);
+  await saveConversation(updated, user.id);
   return Response.json({ conversation: updated });
 }
 

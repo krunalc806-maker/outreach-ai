@@ -156,7 +156,7 @@ export default function OnboardingPage() {
                 key={step}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   step === currentStep
-                    ? "bg-[#8b5cf6] shadow-sm shadow-[#8b5cf6]/50"
+                    ? "bg-[#7c3aed] shadow-sm shadow-[#7c3aed]/50"
                     : step < currentStep
                     ? "bg-emerald-400"
                     : "bg-zinc-800"
@@ -204,7 +204,7 @@ export default function OnboardingPage() {
                     className="h-12 w-12 rounded-full border-2 border-[#8b5cf6] object-cover"
                   />
                 ) : (
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#8b5cf6] font-bold text-sm text-white">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#7c3aed] font-bold text-sm text-white">
                     {getInitials(formData.fullName, formData.email)}
                   </div>
                 )}
@@ -213,7 +213,7 @@ export default function OnboardingPage() {
                     {formData.fullName || "Google Account Connected"}
                   </h3>
                   <div className="flex items-center gap-1.5 text-xs text-zinc-400 font-mono mt-0.5">
-                    <Lock size={11} className="text-zinc-500" />
+                    <Lock size={11} className="text-zinc-400" />
                     <span>{formData.email || "Authenticated Session"}</span>
                     <span className="rounded bg-emerald-500/20 px-1.5 py-0.2 text-[9px] font-bold text-emerald-300 uppercase">
                       Verified
@@ -320,14 +320,14 @@ export default function OnboardingPage() {
                     onClick={() => setFormData({ ...formData, primaryObjective: opt.id })}
                     className={`w-full text-left rounded-2xl border p-3.5 transition ${
                       isSelected
-                        ? "border-[#8b5cf6] bg-[#8b5cf6]/10 ring-1 ring-[#8b5cf6]"
+                        ? "border-[#8b5cf6] bg-[#7c3aed]/10 ring-1 ring-[#8b5cf6]"
                         : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10"
                     }`}
                   >
                     <div className="flex items-start gap-3">
                       <div
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                          isSelected ? "bg-[#8b5cf6] text-white font-bold" : "bg-zinc-800 text-zinc-400"
+                          isSelected ? "bg-[#7c3aed] text-white font-bold" : "bg-zinc-800 text-zinc-400"
                         }`}
                       >
                         <Icon size={16} />
@@ -356,7 +356,7 @@ export default function OnboardingPage() {
             animate={{ opacity: 1, y: 0 }}
             className="space-y-5 text-center"
           >
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#8b5cf6] text-white shadow-xl shadow-[#8b5cf6]/25">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#7c3aed] text-white shadow-xl shadow-[#7c3aed]/25">
               <Bot size={28} />
             </div>
 
@@ -404,7 +404,7 @@ export default function OnboardingPage() {
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#8b5cf6] px-5 py-2 text-xs font-extrabold text-white shadow-lg shadow-[#8b5cf6]/25 transition hover:bg-[#7c3aed]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7c3aed] px-5 py-2 text-xs font-extrabold text-white shadow-lg shadow-[#7c3aed]/25 transition hover:bg-[#6d28d9]"
             >
               <span>Continue</span>
               <ArrowRight size={13} />
@@ -414,7 +414,7 @@ export default function OnboardingPage() {
               type="button"
               disabled={isSubmitting}
               onClick={handleFinishOnboarding}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#8b5cf6] px-6 py-2.5 text-xs font-extrabold text-white shadow-xl shadow-[#8b5cf6]/30 transition hover:bg-[#7c3aed] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#7c3aed] px-6 py-2.5 text-xs font-extrabold text-white shadow-xl shadow-[#7c3aed]/30 transition hover:bg-[#6d28d9] disabled:opacity-50"
             >
               <Sparkles size={13} />
               <span>{isSubmitting ? "Configuring..." : "ENTER OUTREACHAI"}</span>

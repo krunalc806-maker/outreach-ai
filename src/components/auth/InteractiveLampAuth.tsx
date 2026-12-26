@@ -183,30 +183,8 @@ export default function InteractiveLampAuth({
     }
   };
 
-  const handle1ClickJudge = async () => {
-    setIsLoading(true);
-    setErrorMessage(null);
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: "evaluator.judge@ken-rewiring2026.com",
-          password: "JudgeAccess2026!",
-        }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setSuccessMessage("Judge & Evaluator credentials authorized!");
-        setTimeout(() => {
-          window.location.href = nextPath;
-        }, 300);
-      } else {
-        window.location.href = "/dashboard";
-      }
-    } catch {
-      window.location.href = "/dashboard";
-    }
+  const handleExploreDemo = () => {
+    window.location.href = "/demo";
   };
 
   return (
@@ -652,16 +630,16 @@ export default function InteractiveLampAuth({
                   </button>
                 </form>
 
-                {/* 1-Click Judge Access Button */}
+                {/* Public Demo Shortcut */}
                 <div className="pt-1">
                   <button
                     type="button"
-                    onClick={handle1ClickJudge}
+                    onClick={handleExploreDemo}
                     disabled={isLoading}
                     className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-4 py-2.5 text-xs font-semibold text-zinc-200 hover:text-white transition active:scale-95 shadow-sm"
                   >
                     <UserCheck size={14} style={{ color: currentTheme.primary }} />
-                    <span>1-Click Judge & Evaluator Instant Access</span>
+                    <span>Explore Interactive Demo (No Sign-In)</span>
                   </button>
                 </div>
 
