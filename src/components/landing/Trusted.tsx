@@ -19,7 +19,7 @@ export default function Trusted() {
     <section className="border-y border-white/10 bg-[#08080a] py-10">
       <Container>
         <div className="text-center">
-          <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500">
+          <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-400">
             Integrated with Indian Commerce, Logistics & Regulatory Rails
           </p>
         </div>

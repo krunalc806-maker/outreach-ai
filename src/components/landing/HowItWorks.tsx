@@ -69,7 +69,7 @@ export default function HowItWorks() {
                     <Icon size={20} />
                   </div>
 
-                  <span className="text-4xl font-extrabold font-mono text-zinc-800">
+                  <span className="text-4xl font-extrabold font-mono text-zinc-500">
                     {step.number}
                   </span>
                 </div>

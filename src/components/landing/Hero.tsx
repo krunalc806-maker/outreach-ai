@@ -41,7 +41,7 @@ export default function Hero() {
             <div className="pt-2 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#8b5cf6] px-6 py-3.5 text-xs font-extrabold text-white shadow-xl shadow-[#8b5cf6]/25 transition hover:bg-[#7c3aed] active:scale-95"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7c3aed] px-6 py-3.5 text-xs font-extrabold text-white shadow-xl shadow-[#7c3aed]/25 transition hover:bg-[#6d28d9] active:scale-95"
               >
                 <Bot size={15} />
                 <span>SEE THE AGENT IN ACTION</span>
@@ -67,7 +67,7 @@ export default function Hero() {
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/5 pb-4">
               <div>
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500">The Great Rewiring Thesis</span>
+                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-400">The Great Rewiring Thesis</span>
                 <h2 className="text-base font-bold text-white">How OutreachAI Transforms the Consumer Value Chain</h2>
               </div>
               <span className="inline-flex items-center gap-1 rounded-full bg-[#8b5cf6]/15 border border-[#8b5cf6]/30 px-2.5 py-0.5 text-xs font-mono text-[#a78bfa]">
@@ -81,7 +81,7 @@ export default function Hero() {
               <div className="rounded-2xl border border-white/5 bg-[#11141c] p-4 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-rose-400 uppercase font-mono">Old World (Manual Coordination)</span>
-                  <span className="text-[10px] text-zinc-500 font-mono">12+ Calls & 7 Days</span>
+                  <span className="text-[10px] text-zinc-400 font-mono">12+ Calls & 7 Days</span>
                 </div>
                 <p className="text-xs text-zinc-400 leading-relaxed">
                   Consumer is forced to act as the operations coordinator between fragmented silos:
@@ -131,7 +131,7 @@ export default function Hero() {
             {/* 4-Step Cycle */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 border-t border-white/5 pt-4">
               <div className="rounded-xl bg-[#11141c] p-3 space-y-1">
-                <span className="text-[10px] font-mono text-zinc-500 font-bold block">01. INGESTION</span>
+                <span className="text-[10px] font-mono text-zinc-400 font-bold block">01. INGESTION</span>
                 <p className="text-xs font-bold text-white">State Desired Outcome</p>
                 <p className="text-[11px] text-zinc-400">1 voice/text prompt in English or Hindi.</p>
               </div>

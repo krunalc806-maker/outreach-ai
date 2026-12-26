@@ -147,16 +147,16 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-white/5 py-5 text-xs text-zinc-500 sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-white/5 py-5 text-xs text-zinc-400 sm:flex-row">
           <p>
             © {new Date().getFullYear()} {SITE.name}. Built for The Ken Case Competition 2026.
           </p>
 
           <div className="flex items-center gap-5">
-            <Link href="/privacy" className="hover:text-zinc-400 transition">
+            <Link href="/privacy" className="hover:text-zinc-200 transition">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-zinc-400 transition">
+            <Link href="/terms" className="hover:text-zinc-200 transition">
               Terms of Service
             </Link>
             <span className="flex items-center gap-1 text-emerald-400 font-medium">

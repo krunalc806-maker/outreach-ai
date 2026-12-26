@@ -38,7 +38,7 @@ export default function CTA() {
             <div className="pt-2 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#8b5cf6] px-6 py-3.5 text-xs font-extrabold text-white shadow-xl shadow-[#8b5cf6]/25 transition hover:bg-[#7c3aed] active:scale-95"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7c3aed] px-6 py-3.5 text-xs font-extrabold text-white shadow-xl shadow-[#7c3aed]/25 transition hover:bg-[#6d28d9] active:scale-95"
               >
                 <Bot size={15} />
                 <span>DEPLOY DISPUTE AGENT</span>
@@ -54,7 +54,7 @@ export default function CTA() {
               </Link>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-zinc-500 border-t border-white/5 pt-6">
+            <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-zinc-400 border-t border-white/5 pt-6">
               <span className="flex items-center gap-1.5 text-zinc-400"><ShieldCheck size={14} className="text-emerald-400" /> Human-in-the-Loop Safeguards</span>
               <span className="text-zinc-400">✓ 100% Free for Consumers</span>
               <span className="text-zinc-400">✓ Delhivery + Pine Labs Rails</span>
