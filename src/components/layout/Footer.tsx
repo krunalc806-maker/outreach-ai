@@ -50,6 +50,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/blog/ecommerce-ndr-refund-dispute-guide" className="text-zinc-400 transition hover:text-white">
+                  Delivery Dispute Guide
+                </Link>
+              </li>
+              <li>
                 <Link href="/blog" className="text-zinc-400 transition hover:text-white">
                   Guides & Research Hub
                 </Link>
