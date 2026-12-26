@@ -1,16 +1,17 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Bot, CheckCircle2, Clock, IndianRupee, Scale, ShieldAlert, Truck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bot } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Container from "@/components/layout/Container";
 import { constructMetadata, generateBreadcrumbSchema } from "@/lib/seo/config";
 
 export const metadata = constructMetadata({
-  title: "E-Commerce False NDRs & Delayed Refunds: Complete Statutory Action Guide",
+  title: "Automated Delivery Dispute Resolution in India: Step-by-Step Guide",
   description:
-    "Learn how to audit courier fake delivery attempts (Delhivery, BlueDart), stop automated Return to Origin (RTO), and claim instant statutory refunds under RBI TAT rules.",
+    "Fake delivery attempt or delayed refund? Learn what proof to collect, where to complain, and where automation can help.",
   path: "/blog/ecommerce-ndr-refund-dispute-guide",
   keywords: [
+    "automated delivery dispute resolution",
     "false NDR courier complaints",
     "customer not reachable false mark",
     "Delhivery NDR tracking dispute",
@@ -48,90 +49,73 @@ export default function ArticleNdrDisputeGuide() {
             <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-0.5 text-xs font-semibold uppercase text-emerald-300">
               Logistics & Consumer Rights
             </span>
-            <span className="text-xs text-zinc-500 font-mono">7 min read · February 2026</span>
+            <span className="text-xs text-zinc-500 font-mono">Updated December 2026</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
-            E-Commerce False NDRs & Delayed Refunds: The Statutory Action Guide
+            Automated Delivery Dispute Resolution: What to Do About Fake Attempts and Late Refunds
           </h1>
 
           <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
-            How to identify fraudulent courier delivery exception reports, halt unauthorized Return to Origin (RTO), and enforce statutory turnaround times for refunds.
+            What to record, whom to complain to, and what automation can and cannot do yet.
           </p>
         </header>
 
         {/* Article Body */}
-        <article className="py-8 space-y-8 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+        <article className="py-8 space-y-8 text-sm sm:text-base text-zinc-300 leading-relaxed">
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-bold text-white">What is a False Non-Delivery Report (NDR)?</h2>
-            <p>
-              In Indian logistics, a Non-Delivery Report (NDR) is triggered when a field rider marks a package as undelivered due to reasons like <em>"Customer Not Reachable"</em>, <em>"Address Incomplete"</em>, or <em>"Customer Rescheduled"</em>.
-            </p>
-            <p>
-              Under extreme delivery quota pressures, riders often falsely record NDR exceptions without visiting the location or attempting a phone call. After 3 false attempts, the package is placed on <strong>RTO (Return to Origin)</strong>, forcing the order to cancel while the consumer&apos;s money remains locked.
-            </p>
-          </section>
-
-          <section className="space-y-4 rounded-3xl border border-white/10 bg-[#0d1017] p-6 sm:p-8">
-            <h3 className="text-lg font-bold text-white">3 Step Statutory Playbook for Consumers</h3>
-            <div className="space-y-4 pt-2">
-              <div className="flex items-start gap-3">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#8b5cf6] text-xs font-bold text-white">1</div>
-                <div>
-                  <h4 className="font-bold text-white text-sm">Demand Telecom & Geolocation Proof</h4>
-                  <p className="text-zinc-400 text-xs mt-1">
-                    Under logistics carriage standards, an NDR is invalid unless accompanied by a verified call attempt to the recipient mobile number.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#8b5cf6] text-xs font-bold text-white">2</div>
-                <div>
-                  <h4 className="font-bold text-white text-sm">Invoke Section 2(47) Consumer Protection Act (2019)</h4>
-                  <p className="text-zinc-400 text-xs mt-1">
-                    Failing to fulfill a paid order and withholding refunds constitutes an &apos;Unfair Trade Practice&apos; under CPA 2019.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#8b5cf6] text-xs font-bold text-white">3</div>
-                <div>
-                  <h4 className="font-bold text-white text-sm">Claim RBI TAT Compensation of ₹100 / Day</h4>
-                  <p className="text-zinc-400 text-xs mt-1">
-                    RBI Circular DPSS.CO.PD No.629/02.01.014/2019-20 mandates that authorized refunds must be reversed within T+1 day, with ₹100 per day penalty for delays.
-                  </p>
-                </div>
-              </div>
-            </div>
+            <h2 className="text-xl sm:text-2xl font-bold text-white">What is a delivery dispute?</h2>
+            <p>It is a disagreement about whether, when or how an order was delivered. A common case is a courier marking &quot;customer not reachable&quot; when nobody called or visited. This is recorded as a Non-Delivery Report (NDR) and can end with the parcel being returned to the seller.</p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-bold text-white">Automating NDR Audits with OutreachAI</h2>
-            <p>
-              Rather than dialing delivery call centers repeatedly, OutreachAI autonomously scans the AWB tracking stream on the Delhivery rail, identifies false NDR markings, dispatches IVR supervisor notifications, and audits payment reversal logs via Pine Labs.
-            </p>
+            <h2 className="text-xl sm:text-2xl font-bold text-white">Collect proof first</h2>
+            <ul className="list-disc pl-5 space-y-2">
+              <li>Order ID, invoice and payment receipt</li>
+              <li>Tracking number and screenshots of each status update</li>
+              <li>Your call log for the claimed delivery time</li>
+              <li>Chats and emails with the seller and courier</li>
+            </ul>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-xl sm:text-2xl font-bold text-white">Complain in this order</h2>
+            <ol className="list-decimal pl-5 space-y-2">
+              <li>Ask the seller for re-delivery or a refund, in writing, and note the ticket number.</li>
+              <li>Raise a ticket with the courier using the tracking number.</li>
+              <li>If it is not solved, contact the National Consumer Helpline on 1915 or at <a className="underline" href="https://consumerhelpline.gov.in">consumerhelpline.gov.in</a>.</li>
+              <li>If that fails, consider a case before the Consumer Commission.</li>
+            </ol>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-xl sm:text-2xl font-bold text-white">A note on refund timelines</h2>
+            <p>RBI rules on turnaround time and ₹100 per day compensation are for certain failed payment transactions. They do not automatically apply to every delayed seller refund. Ask your bank which rule fits your payment.</p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-xl sm:text-2xl font-bold text-white">Where automation can help</h2>
+            <p>Software can keep your proof together, draft complaints and remind you to follow up. OutreachAI is a prototype built for a case competition. Treat its courier and payment actions as a demo, and file real complaints through the official channels above.</p>
           </section>
 
           {/* Call to Action */}
           <div className="rounded-3xl border border-white/10 bg-[#0d1017] p-6 sm:p-8 space-y-4 text-center">
             <h3 className="text-lg font-bold text-white">Have a Package Stuck in False NDR?</h3>
             <p className="text-xs text-zinc-400 max-w-md mx-auto">
-              Provide your AWB number to OutreachAI and let the agent orchestrate courier override.
+              Try the OutreachAI demo to see how an agent could organise your complaint.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/login"
                 className="inline-flex items-center gap-2 rounded-xl bg-[#8b5cf6] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#7c3aed] transition"
               >
-                <Bot size={14} /> Resolve Stuck Package
+                <Bot size={14} /> Try the demo
               </Link>
               <Link
                 href="/features"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-2.5 text-xs font-semibold text-zinc-300 hover:bg-white/10 hover:text-white transition"
               >
-                View Logistics Rails
+                View features
               </Link>
             </div>
           </div>
@@ -142,4 +126,3 @@ export default function ArticleNdrDisputeGuide() {
     </main>
   );
 }
-
