@@ -38,12 +38,12 @@ export default function BlogHubPage() {
     },
     {
       slug: "ecommerce-ndr-refund-dispute-guide",
-      title: "E-Commerce False NDRs & Delayed Refunds: The Complete Statutory Action Guide",
+      title: "Automated Delivery Dispute Resolution: Fake Attempts and Late Refunds",
       category: "Logistics & Consumer Rights",
-      readTime: "7 min read",
-      date: "February 2026",
+      readTime: "3 min read",
+      date: "December 2026",
       summary:
-        "A practical guide to detecting fraudulent courier 'Customer Not Reachable' marks, auditing Delhivery tracking scans, and claiming instant bank refunds under RBI TAT framework.",
+        "What proof to collect, where to complain, and where automation can help.",
       icon: Truck,
     },
     {
@@ -141,4 +141,3 @@ export default function BlogHubPage() {
     </main>
   );
 }
-
