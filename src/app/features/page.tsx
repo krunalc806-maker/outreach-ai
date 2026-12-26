@@ -172,9 +172,9 @@ export default function FeaturesPage() {
                       <span className="text-[10px] font-mono uppercase tracking-wider text-[#a78bfa] font-bold block">
                         {feat.tag}
                       </span>
-                      <h3 className="text-lg font-bold text-white group-hover:text-[#a78bfa] transition">
+                      <h2 className="text-lg font-bold text-white group-hover:text-[#a78bfa] transition">
                         {feat.title}
-                      </h3>
+                      </h2>
                       <p className="text-xs text-zinc-400 leading-relaxed">
                         {feat.description}
                       </p>

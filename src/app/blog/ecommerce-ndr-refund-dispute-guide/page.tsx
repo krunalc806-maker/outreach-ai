@@ -3,13 +3,18 @@ import { ArrowLeft, ArrowRight, Bot } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Container from "@/components/layout/Container";
-import { constructMetadata, generateBreadcrumbSchema } from "@/lib/seo/config";
+import {
+  constructMetadata,
+  generateArticleSchema,
+  generateBreadcrumbSchema,
+} from "@/lib/seo/config";
 
 export const metadata = constructMetadata({
   title: "Automated Delivery Dispute Resolution in India: Step-by-Step Guide",
   description:
     "Fake delivery attempt or delayed refund? Learn what proof to collect, where to complain, and where automation can help.",
   path: "/blog/ecommerce-ndr-refund-dispute-guide",
+  type: "article",
   keywords: [
     "automated delivery dispute resolution",
     "false NDR courier complaints",
@@ -26,12 +31,23 @@ export default function ArticleNdrDisputeGuide() {
     { name: "Guides", url: "/blog" },
     { name: "E-Commerce False NDRs & Refunds Guide", url: "/blog/ecommerce-ndr-refund-dispute-guide" },
   ]);
+  const articleSchema = generateArticleSchema({
+    headline: "Automated Delivery Dispute Resolution: What to Do About Fake Attempts and Late Refunds",
+    description:
+      "Fake delivery attempt or delayed refund? Learn what proof to collect, where to complain, and where automation can help.",
+    path: "/blog/ecommerce-ndr-refund-dispute-guide",
+    dateModified: "2026-12-26",
+  });
 
   return (
     <main className="min-h-screen bg-[#08090d] text-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
       <Navbar />
 
@@ -119,6 +135,20 @@ export default function ArticleNdrDisputeGuide() {
               </Link>
             </div>
           </div>
+
+          <nav aria-label="Related guides" className="border-t border-white/10 pt-6 space-y-3">
+            <h2 className="text-base font-bold text-white">Related Guides & Resources</h2>
+            <div className="grid gap-3 sm:grid-cols-2 text-xs">
+              <Link href="/blog/how-ai-automates-consumer-complaint-follow-ups" className="rounded-2xl border border-white/10 bg-[#0d1017] p-4 hover:border-[#8b5cf6]/50 transition">
+                <span className="font-bold text-white block">How AI Automates Complaint Follow-Ups →</span>
+                <span className="text-zinc-400">How multi-rail agentic DAGs replace circular bots.</span>
+              </Link>
+              <Link href="/blog/consumer-protection-act-2019-grievance-workflows" className="rounded-2xl border border-white/10 bg-[#0d1017] p-4 hover:border-[#8b5cf6]/50 transition">
+                <span className="font-bold text-white block">Consumer Protection Act (2019) Guide →</span>
+                <span className="text-zinc-400">Draft formal statutory notices with 48-hour SLAs.</span>
+              </Link>
+            </div>
+          </nav>
         </article>
       </Container>
 

@@ -6,7 +6,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const currentDate = new Date().toISOString();
 
   const routes = [
-    { url: "", priority: 1.0, changeFrequency: "daily" as const },
+    { url: "/", priority: 1.0, changeFrequency: "daily" as const },
+    { url: "/about", priority: 0.8, changeFrequency: "monthly" as const },
     { url: "/features", priority: 0.9, changeFrequency: "weekly" as const },
     { url: "/use-cases", priority: 0.9, changeFrequency: "weekly" as const },
     { url: "/demo", priority: 0.85, changeFrequency: "weekly" as const },

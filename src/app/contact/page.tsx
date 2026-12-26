@@ -100,7 +100,7 @@ export default function ContactPage() {
             {/* Left Info Column */}
             <div className="lg:col-span-5 space-y-6">
               <div className="rounded-3xl border border-white/10 bg-[#0d1017] p-6 sm:p-8 space-y-5">
-                <h3 className="text-lg font-bold text-white">Direct Channels</h3>
+                <h2 className="text-lg font-bold text-white">Direct Channels</h2>
                 <p className="text-xs text-zinc-400 leading-relaxed">
                   We actively respond to competition evaluators, consumer advocacy partners, and enterprise logistics desks.
                 </p>
@@ -158,6 +158,12 @@ export default function ContactPage() {
                     >
                       LinkedIn
                     </a>
+                    <Link
+                      href="/about"
+                      className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-zinc-300 hover:border-[#8b5cf6]/50 hover:text-white transition"
+                    >
+                      About Us
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -167,7 +173,7 @@ export default function ContactPage() {
             <div className="lg:col-span-7">
               <div className="rounded-3xl border border-white/10 bg-[#0d1017] p-6 sm:p-8 shadow-xl space-y-5">
                 <div>
-                  <h3 className="text-xl font-bold text-white">Send a Message or Request a Demo</h3>
+                  <h2 className="text-xl font-bold text-white">Send a Message or Request a Demo</h2>
                   <p className="text-xs text-zinc-400 mt-1">
                     Fill in your details below and we will respond within 24 hours.
                   </p>

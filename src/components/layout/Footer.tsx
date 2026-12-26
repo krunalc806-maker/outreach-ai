@@ -30,6 +30,11 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2 text-xs">
               <li>
+                <Link href="/about" className="text-zinc-400 transition hover:text-white">
+                  About OutreachAI
+                </Link>
+              </li>
+              <li>
                 <Link href="/features" className="text-zinc-400 transition hover:text-white">
                   Autonomous Rails
                 </Link>

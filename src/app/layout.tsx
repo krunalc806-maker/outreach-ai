@@ -22,7 +22,6 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full antialiased bg-[#08090d] text-zinc-100">
       <head>
-        <meta name="google-site-verification" content="PSzHgsTOpFGz9UGZd2wB9P6LWCLkiWu-Z_vHjYwuV3Q" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}

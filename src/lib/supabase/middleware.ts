@@ -9,6 +9,7 @@ const PUBLIC_ROUTES = new Set([
   "/auth/confirm",
   "/demo",
   "/evidence",
+  "/about",
   "/features",
   "/use-cases",
   "/contact",
@@ -17,6 +18,10 @@ const PUBLIC_ROUTES = new Set([
   "/terms",
   "/sitemap.xml",
   "/robots.txt",
+  "/manifest.webmanifest",
+  "/opengraph-image",
+  "/twitter-image",
+  "/favicon.ico",
 ]);
 
 function getSupabaseConfig() {

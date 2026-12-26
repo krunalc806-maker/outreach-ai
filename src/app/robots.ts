@@ -10,6 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: [
           "/",
+          "/about",
           "/features",
           "/use-cases",
           "/demo",
@@ -19,8 +20,6 @@ export default function robots(): MetadataRoute.Robots {
           "/blog/*",
           "/privacy",
           "/terms",
-          "/login",
-          "/register",
         ],
         disallow: [
           "/dashboard",

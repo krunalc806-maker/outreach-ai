@@ -1,7 +1,8 @@
+import Link from "next/link";
 import Container from "@/components/layout/Container";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { SUPPORT_EMAIL, SITE } from "@/constants/site";
+import { SUPPORT_EMAIL } from "@/constants/site";
 import { constructMetadata } from "@/lib/seo/config";
 
 export const metadata = constructMetadata({
@@ -57,6 +58,21 @@ export default function TermsPage() {
               >
                 {SUPPORT_EMAIL}
               </a>
+              <p className="text-zinc-400 pt-2">
+                Review our{" "}
+                <Link href="/privacy" className="text-[#a78bfa] underline underline-offset-4 hover:text-[#c4b5fd]">
+                  Privacy Policy
+                </Link>
+                , learn more on{" "}
+                <Link href="/about" className="text-[#a78bfa] underline underline-offset-4 hover:text-[#c4b5fd]">
+                  About OutreachAI
+                </Link>
+                , or reach us via{" "}
+                <Link href="/contact" className="text-[#a78bfa] underline underline-offset-4 hover:text-[#c4b5fd]">
+                  Contact
+                </Link>
+                .
+              </p>
             </section>
           </div>
         </div>

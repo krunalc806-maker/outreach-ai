@@ -151,9 +151,9 @@ export default function UseCasesPage() {
                     </div>
 
                     <div className="space-y-2">
-                      <h3 className="text-lg font-bold text-white group-hover:text-[#a78bfa] transition">
+                      <h2 className="text-lg font-bold text-white group-hover:text-[#a78bfa] transition">
                         {uc.title}
-                      </h3>
+                      </h2>
                       <div className="space-y-2 text-xs">
                         <div className="rounded-xl bg-[#11141c] p-3 border border-white/5 space-y-1">
                           <span className="font-bold text-rose-400 uppercase text-[10px] block">The Problem:</span>

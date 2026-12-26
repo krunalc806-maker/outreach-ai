@@ -1,7 +1,8 @@
+import type { Metadata } from "next";
+
 export const PRODUCTION_SITE_URL = "https://outreach-ai-xi-one.vercel.app";
 
 export function getBaseUrl(): string {
-  // 1. Explicit production override via environment variable if valid and not a temporary/preview hash URL
   const customSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL;
   if (
     customSiteUrl &&
@@ -12,15 +13,14 @@ export function getBaseUrl(): string {
     return customSiteUrl.replace(/\/$/, "");
   }
 
-  // 2. Always use verified canonical production domain for all sitemaps, robots, metadata, and JSON-LD
   return PRODUCTION_SITE_URL;
 }
 
 export const SEO_DEFAULTS = {
   siteName: "OutreachAI",
-  title: "OutreachAI — Autonomous AI Agent for Consumer Dispute Resolution",
+  title: "OutreachAI — AI Agent for Consumer Dispute Resolution",
   description:
-    "Autonomous AI agent engineered for Indian consumer disputes, logistics NDR overrides, and verified payment resolutions across Delhivery, Pine Labs, and CPA (2019) rails.",
+    "Autonomous AI agent for Indian consumer disputes, Delhivery NDR overrides, Pine Labs refund recovery, and CPA 2019 statutory resolutions.",
   keywords: [
     "AI consumer grievance automation",
     "consumer complaint automation",
@@ -37,34 +37,66 @@ export const SEO_DEFAULTS = {
   googleVerification: "PSzHgsTOpFGz9UGZd2wB9P6LWCLkiWu-Z_vHjYwuV3Q",
 };
 
+function normalizePath(path: string): string {
+  if (!path || path === "/") return "/";
+  return `/${path.replace(/^\/+|\/+$/g, "")}`;
+}
+
+function formatTitle(title?: string): string {
+  if (!title) return SEO_DEFAULTS.title;
+  return title.includes(SEO_DEFAULTS.siteName)
+    ? title
+    : `${title} | ${SEO_DEFAULTS.siteName}`;
+}
+
 export function constructMetadata({
   title,
   description,
   path = "",
   noIndex = false,
   keywords,
+  type = "website",
 }: {
   title?: string;
   description?: string;
   path?: string;
   noIndex?: boolean;
   keywords?: string[];
-} = {}) {
+  type?: "website" | "article";
+} = {}): Metadata {
   const baseUrl = getBaseUrl();
-  const canonicalUrl = `${baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
-  const fullTitle = title ? `${title} | OutreachAI` : SEO_DEFAULTS.title;
+  const normalizedPath = normalizePath(path);
+  const canonicalUrl = `${baseUrl}${normalizedPath}`;
+  const fullTitle = formatTitle(title);
   const metaDesc = description || SEO_DEFAULTS.description;
   const metaKeywords = keywords || SEO_DEFAULTS.keywords;
 
   return {
+    metadataBase: new URL(baseUrl),
+    applicationName: SEO_DEFAULTS.siteName,
     title: fullTitle,
     description: metaDesc,
     keywords: metaKeywords,
+    authors: [{ name: "Krunal Chavda", url: "https://www.linkedin.com/in/krunal-chavda-54274138a" }],
+    creator: "Krunal Chavda",
+    publisher: SEO_DEFAULTS.siteName,
+    category: "Technology",
     alternates: {
       canonical: canonicalUrl,
     },
     verification: {
       google: SEO_DEFAULTS.googleVerification,
+    },
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+        { url: "/favicon.svg", type: "image/svg+xml" },
+        { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+        { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
+      ],
+      shortcut: "/favicon.ico",
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     },
     robots: {
       index: !noIndex,
@@ -72,6 +104,9 @@ export function constructMetadata({
       googleBot: {
         index: !noIndex,
         follow: !noIndex,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
       },
     },
     openGraph: {
@@ -80,12 +115,21 @@ export function constructMetadata({
       url: canonicalUrl,
       siteName: SEO_DEFAULTS.siteName,
       locale: SEO_DEFAULTS.locale,
-      type: "website",
+      type,
+      images: [
+        {
+          url: `${baseUrl}/opengraph-image`,
+          width: 1200,
+          height: 630,
+          alt: fullTitle,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description: metaDesc,
+      images: [`${baseUrl}/twitter-image`],
     },
   };
 }
@@ -96,9 +140,22 @@ export function generateOrganizationSchema() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "OutreachAI",
-    url: baseUrl,
-    logo: `${baseUrl}/logo.svg`,
+    alternateName: "Outreach AI",
+    url: `${baseUrl}/`,
+    logo: {
+      "@type": "ImageObject",
+      url: `${baseUrl}/logo.png`,
+      width: 512,
+      height: 512,
+    },
     description: SEO_DEFAULTS.description,
+    contactPoint: {
+      "@type": "ContactPoint",
+      email: "krunalc806@gmail.com",
+      contactType: "customer support",
+      areaServed: "IN",
+      availableLanguage: ["en", "hi"],
+    },
     founder: {
       "@type": "Person",
       name: "Krunal Chavda",
@@ -120,13 +177,37 @@ export function generateWebsiteSchema() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "OutreachAI",
-    url: baseUrl,
+    alternateName: "Outreach AI",
+    url: `${baseUrl}/`,
+    inLanguage: "en-IN",
     description: SEO_DEFAULTS.description,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${baseUrl}/cases?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
+  };
+}
+
+export function generateSoftwareApplicationSchema() {
+  const baseUrl = getBaseUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "OutreachAI",
+    url: `${baseUrl}/`,
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    inLanguage: "en-IN",
+    description: SEO_DEFAULTS.description,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "INR",
+      description: "Free autonomous dispute resolution for individual consumers.",
     },
+    featureList: [
+      "Delhivery Logistics NDR audit and priority re-attempt",
+      "Pine Labs payment switch refund audit and settlement authorization",
+      "Gnani Indic voice grievance intake",
+      "Consumer Protection Act (2019) statutory notice generation",
+      "Human-in-the-loop 1-tap consent safeguards",
+    ],
   };
 }
 
@@ -154,7 +235,51 @@ export function generateBreadcrumbSchema(items: { name: string; url: string }[])
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: item.url.startsWith("http") ? item.url : `${baseUrl}${item.url.startsWith("/") ? item.url : `/${item.url}`}`,
+      item: item.url.startsWith("http")
+        ? item.url
+        : `${baseUrl}${normalizePath(item.url)}`,
     })),
+  };
+}
+
+export function generateArticleSchema({
+  headline,
+  description,
+  path,
+  datePublished = "2026-02-01",
+  dateModified = "2026-02-01",
+}: {
+  headline: string;
+  description: string;
+  path: string;
+  datePublished?: string;
+  dateModified?: string;
+}) {
+  const baseUrl = getBaseUrl();
+  const url = `${baseUrl}${normalizePath(path)}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline,
+    description,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: "en-IN",
+    datePublished,
+    dateModified,
+    author: {
+      "@type": "Person",
+      name: "Krunal Chavda",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "OutreachAI",
+      logo: {
+        "@type": "ImageObject",
+        url: `${baseUrl}/logo.png`,
+        width: 512,
+        height: 512,
+      },
+    },
   };
 }

@@ -3,13 +3,18 @@ import { ArrowLeft, ArrowRight, Bot, CheckCircle2, Clock, Scale, ShieldAlert, Sh
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Container from "@/components/layout/Container";
-import { constructMetadata, generateBreadcrumbSchema } from "@/lib/seo/config";
+import {
+  constructMetadata,
+  generateArticleSchema,
+  generateBreadcrumbSchema,
+} from "@/lib/seo/config";
 
 export const metadata = constructMetadata({
   title: "Consumer Protection Act (2019): Statutory Grievance Enforcement Guide",
   description:
     "Understand your statutory rights under Section 2(47) and Section 35 of the Indian Consumer Protection Act 2019, and how automated 48-hour legal notices force nodal officer compliance.",
   path: "/blog/consumer-protection-act-2019-grievance-workflows",
+  type: "article",
   keywords: [
     "Consumer Protection Act 2019 Section 2(47)",
     "CPA 2019 deficiency of service",
@@ -25,12 +30,22 @@ export default function ArticleCpaLegalWorkflows() {
     { name: "Guides", url: "/blog" },
     { name: "Consumer Protection Act 2019 Enforcement", url: "/blog/consumer-protection-act-2019-grievance-workflows" },
   ]);
+  const articleSchema = generateArticleSchema({
+    headline: "Consumer Protection Act (2019): Section 2(47) & Section 35 Enforcement",
+    description:
+      "Understand your statutory rights under Section 2(47) and Section 35 of the Indian Consumer Protection Act 2019, and how automated 48-hour legal notices force nodal officer compliance.",
+    path: "/blog/consumer-protection-act-2019-grievance-workflows",
+  });
 
   return (
     <main className="min-h-screen bg-[#08090d] text-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
       <Navbar />
 
@@ -114,6 +129,20 @@ export default function ArticleCpaLegalWorkflows() {
               </Link>
             </div>
           </div>
+
+          <nav aria-label="Related guides" className="border-t border-white/10 pt-6 space-y-3">
+            <h2 className="text-base font-bold text-white">Related Guides & Resources</h2>
+            <div className="grid gap-3 sm:grid-cols-2 text-xs">
+              <Link href="/blog/ecommerce-ndr-refund-dispute-guide" className="rounded-2xl border border-white/10 bg-[#0d1017] p-4 hover:border-[#8b5cf6]/50 transition">
+                <span className="font-bold text-white block">False NDRs & Delayed Refunds Guide →</span>
+                <span className="text-zinc-400">Practical playbook for false delivery attempts.</span>
+              </Link>
+              <Link href="/evidence" className="rounded-2xl border border-white/10 bg-[#0d1017] p-4 hover:border-[#8b5cf6]/50 transition">
+                <span className="font-bold text-white block">Research Evidence & Value Chain →</span>
+                <span className="text-zinc-400">Empirical data backing consumer dispute automation.</span>
+              </Link>
+            </div>
+          </nav>
         </article>
       </Container>
 

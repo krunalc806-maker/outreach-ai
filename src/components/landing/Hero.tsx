@@ -68,7 +68,7 @@ export default function Hero() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/5 pb-4">
               <div>
                 <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500">The Great Rewiring Thesis</span>
-                <h3 className="text-base font-bold text-white">How OutreachAI Transforms the Consumer Value Chain</h3>
+                <h2 className="text-base font-bold text-white">How OutreachAI Transforms the Consumer Value Chain</h2>
               </div>
               <span className="inline-flex items-center gap-1 rounded-full bg-[#8b5cf6]/15 border border-[#8b5cf6]/30 px-2.5 py-0.5 text-xs font-mono text-[#a78bfa]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#8b5cf6] animate-pulse" />

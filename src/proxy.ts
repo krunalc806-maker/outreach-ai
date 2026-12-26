@@ -8,6 +8,7 @@ const PUBLIC_PATHS = new Set([
   "/auth/confirm",
   "/demo",
   "/evidence",
+  "/about",
   "/features",
   "/use-cases",
   "/contact",
@@ -17,6 +18,9 @@ const PUBLIC_PATHS = new Set([
   "/favicon.ico",
   "/sitemap.xml",
   "/robots.txt",
+  "/manifest.webmanifest",
+  "/opengraph-image",
+  "/twitter-image",
 ]);
 
 function hasValidSupabaseSession(cookies: { name: string; value: string }[]): boolean {
